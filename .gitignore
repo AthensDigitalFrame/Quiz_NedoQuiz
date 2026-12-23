@@ -1,0 +1,4 @@
+dist/
+.claude/
+*.local.js
+__pycache__/
