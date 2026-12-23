@@ -55,3 +55,12 @@ advertising or publicity pertaining to distribution of the software
 and/or database.  Title to copyright in this software, database and  
 any associated documentation shall at all times remain with  
 Princeton University and LICENSEE agrees to preserve same.
+
+---
+Темы «Ребусы», «Логотипы и бренды», «Кино в эмодзи», «Известные картины», «Мемы»: материалы третьих лиц, права остаются у их владельцев и по этой лицензии не передаются. / Third-party materials; rights remain with their owners.
+- Ребусы на русском: scizor666/rebus (GitHub, MIT).
+- Ребусы на английском: pmovva/rebus-puzzles (Hugging Face, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, размер картинок изменён), TrishanuDas/rebus-dataset (Hugging Face), koen-47/COLUMBUS (Hugging Face, MIT).
+- Логотипы: fuzzysb/Logo-Quiz-Logos (GitHub, LGPL-3.0), Wikimedia Commons; логотипы — товарные знаки их владельцев.
+- Кино в эмодзи: brittanyrw/emojiscreen (GitHub, GPL-3.0), google/BIG-bench (Apache-2.0); русские названия — Wikidata (CC0).
+- Известные картины: Wikidata (CC0) и Wikimedia Commons, лицензия указана в пояснении к каждому вопросу.
+- Мемы: Memepedia (memepedia.world).
