@@ -911,7 +911,9 @@ body[data-scr=s-tv] .bnav,body[data-scr=s-tv] #donate,body[data-scr=s-tv] #updBt
 .dlgrow .dangerbtn{background:rgba(220,60,60,.25)}.dlgrow .dangerbtn:disabled{opacity:.4}
 
 /* --- быстрые режимы --- */
-.quickrow{margin:10px 0}.quickrow .btn{width:100%;margin:0;padding:12px 10px;line-height:1.25}.quickrow small{display:block;font-weight:400;opacity:.8}
+.quickrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.quickrow .btn{width:100%;min-width:0;margin:0;padding:10px 4px;font-size:14px;line-height:1.25}.quickrow .qi{display:block;font-size:22px;line-height:1.2}.quickrow small{display:block;margin-top:2px;font-size:12px;font-weight:400;opacity:.8}
+.arc-ans{padding:14px;border-radius:14px;background:var(--card2);border:1px dashed var(--line);font-size:20px;text-align:center;margin-bottom:12px;overflow-wrap:anywhere}.arc-ans b{color:var(--gold)}
+.arc-tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.arc-tf .opt{margin:0}.arc-tf .pt{text-align:center}
 #s-arc h1{margin:10px 0 2px}#arcBody .row2{display:grid;gap:10px}#arcBody .row2 .btn{width:100%;margin:0}
 .arc-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 15px var(--disp);margin:2px 0 8px}.arc-hud .hc{color:var(--gold)}
 .arc-bar{height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:12px}
@@ -1086,7 +1088,7 @@ body[data-scr="s-home"] #bestFloat{display:block}
 <section id="s-home" class="screen">
   <h1>Квиз <em>или</em> Недоквиз</h1>
   <p class="sub">Блиц-квиз · дуэли команд · массовые турниры</p>
-  <div class="quickrow"><button type="button" class="btn alt" data-arc="m:blitz" id="homeBlitz">⚡ Блиц на время<small id="homeBlitzSub">60 секунд: сколько успеете? Без регистрации</small></button></div>
+  <div class="quickrow" aria-label="Быстрые режимы, можно без регистрации"><button type="button" class="btn alt" data-arc="m:blitz" id="homeBlitz"><span class="qi">⚡</span>Блиц<small data-rec="blitz">60 секунд</small></button><button type="button" class="btn alt" data-arc="m:surv" id="homeSurv"><span class="qi">🛡️</span>Выживание<small data-rec="surv">3 жизни</small></button><button type="button" class="btn alt" data-arc="m:tf" id="homeTf"><span class="qi">🤔</span>Верю?<small data-rec="tf">да или нет</small></button></div>
   <div class="card guestcard" id="guestBox">
     <h2>Чтобы играть, создайте аккаунт</h2>
     <p>Профиль нужен, чтобы сохранялись рейтинг, команды и достижения.</p>
@@ -4191,7 +4193,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
   let swReg=null;
   try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
   /* автообновление: сравниваем версию сборки с version.json на сервере */
-  const BUILD="b2e2e5dfd558";
+  const BUILD="ed58ad37c54a";
   if(/^https?:$/.test(location.protocol)&&BUILD.length>8){
     let shown=false,busy=false;
     const bar=()=>{
@@ -4248,6 +4250,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
 
 /* ---- таблица обновлений: новые записи добавляются в НАЧАЛО массива ---- */
 const UPDATES=[
+  {id:"u74",d:"23 декабря",t:"Выживание и «Верю — не верю»",items:["🛡️ «Выживание»: три жизни, вопросы всё сложнее","🤔 «Верю — не верю»: 60 секунд, верно ли утверждение","Все три быстрых режима — вверху главной, можно без регистрации"]},
   {id:"u73",d:"23 декабря",t:"Блиц на время",items:["⚡ 60 секунд: ответьте верно на как можно больше вопросов, ошибка забирает 5 секунд","Кнопка вверху главной, играть можно без регистрации","Рекорд хранится на этом устройстве","Комната «для Полины» закрыта"]},
   {id:"u72",d:"23 декабря",t:"8 новых тем, больше 8000 вопросов",items:["🧩 Ребусы на русском и английском","🏷️ Логотипы и бренды, 🍿 кино в эмодзи, 🖼️ известные картины","🐸 Мемы: откуда кадр, кто на картинке, как называется","Тренировочная комната закрыта: все её вопросы теперь в обычной игре, выберите тему на главной"]},
   {id:"u71",d:"22 ноября",t:"Новая тема и вопросы",items:["Появилась тема «🏛️ Музеи и памятники»","+192 вопроса: музеи и памятники, телевидение, компьютеры, «Что? Где? Зачем?», политика, мода и дизайн, комиксы, гаджеты, транспорт, мультфильмы"]},
@@ -4367,7 +4370,12 @@ async function drawGStats(){
 (function(){
 "use strict";
 const LSK="quiz_arc";
-const MODES_A={blitz:{ico:"⚡",name:"Блиц на время",desc:"60 секунд. Ошибка забирает 5 секунд.",time:60,pen:5}};
+const MODES_A={
+  blitz:{ico:"⚡",name:"Блиц на время",desc:"60 секунд. Ошибка забирает 5 секунд.",time:60,pen:5},
+  surv:{ico:"🛡️",name:"Выживание",desc:"Три жизни, 20 секунд на вопрос, вопросы всё сложнее.",lives:3,qtime:20},
+  tf:{ico:"🤔",name:"Верю — не верю",desc:"Верно ли утверждение? 60 секунд, ошибка −5 секунд.",time:60,pen:5,tf:true}
+};
+const TF=["✅ Верно","❌ Неверно"];
 let S=null,G=null,tm=null,P=[];
 const $a=id=>document.getElementById(id);
 /* поля S совместимы с Яндекс-версией: новые только добавлять, незнакомые сохраняем */
@@ -4378,9 +4386,10 @@ function load(){
 }
 function save(){try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}
 /* только короткие текстовые вопросы взрослых тем; 25, 26, 30, 31 — длинные или особые темы */
-function pool(){
+/* в «Верю — не верю» вариантов не видно, поэтому вопросы «какое из этих…» не подходят */
+function pool(cfg){
   let H=null;try{H=hiddenQ()}catch(e){}
-  return BANK.filter(x=>!x.i&&inTopic(x,-1)&&![25,26,30,31].includes(x.c)&&x.q.length<=150&&x.a.length<=60&&x.w.every(w=>w.length<=60)&&!(H&&H.size&&H.has(qkey(x))));
+  return BANK.filter(x=>!x.i&&inTopic(x,-1)&&![25,26,30,31].includes(x.c)&&x.q.length<=150&&x.a.length<=60&&x.w.every(w=>w.length<=60)&&!(cfg.tf&&/из (этих|них|перечисленн|следующ|вариант)|(перечисленн|следующ)(ых|ие|их)/i.test(x.q))&&!(H&&H.size&&H.has(qkey(x))));
 }
 function pick(){
   const n=G.n,L=n<4?"e":n<10?"m":(Math.random()<.5?"h":"m"),seen=new Set(S.seen);
@@ -4408,11 +4417,11 @@ function backPress(){
   const g=G;g.ask=true;
   askYes("Выйти из раунда?","Результат этого раунда не сохранится.","Выйти","Играть дальше").then(y=>{g.ask=false;if(G!==g)return;if(y)leave();else if(g.wait){const f=g.wait;g.wait=null;f()}});
 }
-function homeSub(){const e=$a("homeBlitzSub");if(!e)return;if(!S)load();const r=S.rec.blitz|0;if(r)e.textContent="60 секунд · ваш рекорд: "+r}
+function homeSub(){if(!S)load();document.querySelectorAll("#s-home [data-rec]").forEach(e=>{const r=S.rec[e.dataset.rec]|0;if(r)e.textContent="рекорд: "+r})}
 function start(mode){
   const cfg=MODES_A[mode];if(!cfg)return;
-  load();P=pool();if(P.length<20)return;
-  stop();G={mode,cfg,score:0,wrong:0,combo:0,maxCombo:0,time:cfg.time,n:0,used:new Set(),q:null,opts:[],lock:false,ask:false,wait:null,over:false};
+  load();P=pool(cfg);if(P.length<20)return;
+  stop();G={mode,cfg,score:0,wrong:0,combo:0,maxCombo:0,time:cfg.time||cfg.qtime,lives:cfg.lives||0,n:0,used:new Set(),q:null,opts:[],lock:false,ask:false,wait:null,over:false};
   cur="arc";show("s-arc");scrollTo(0,0);
   $a("arcTitle").textContent=cfg.ico+" "+cfg.name;$a("arcSub").textContent=cfg.desc;
   next();
@@ -4421,15 +4430,19 @@ function start(mode){
 }
 function next(){
   G.lock=false;G.n++;
-  const x=G.q=pick(),r=S.rec[G.mode]|0;G.opts=shuffled([x.a,...x.w],Math.random);
-  $a("arcBody").innerHTML=`<div class="arc-hud"><span>⏱ <span id="arcT"></span> с</span><span class="hc" id="arcCmb"></span><span>★ <span id="arcS"></span></span></div><div class="arc-bar" id="arcBar"><i id="arcBi"></i></div>${r?`<div class="hint" style="margin:4px 2px 0;text-align:right">👻 Ваш рекорд: ${r}</div>`:""}
-  <div class="arc-q">${esc(x.q)}</div><div class="opts">${G.opts.map((o,i)=>`<button type="button" class="opt" data-arc="o:${i}"><span class="ol">${"АБВГ"[i]}</span><span class="pt">${esc(o)}</span></button>`).join("")}</div>`;
+  const x=G.q=pick(),r=S.rec[G.mode]|0;const c=G.cfg;let ans="";
+  if(c.lives)G.time=c.qtime;
+  if(c.tf){const yes=Math.random()<.5;G.opts=TF;G.right=yes?0:1;ans=`<div class="arc-ans">Ответ: <b>${esc(yes?x.a:x.w[Math.floor(Math.random()*x.w.length)])}</b></div>`}
+  else{G.opts=shuffled([x.a,...x.w],Math.random);G.right=G.opts.indexOf(x.a)}
+  $a("arcBody").innerHTML=`<div class="arc-hud"><span>${c.lives?`<span id="arcL" aria-label="Жизни: ${G.lives}"></span> · `:""}⏱ <span id="arcT"></span> с</span><span class="hc" id="arcCmb"></span><span>★ <span id="arcS"></span></span></div><div class="arc-bar" id="arcBar"><i id="arcBi"></i></div>${r?`<div class="hint" style="margin:4px 2px 0;text-align:right">👻 Ваш рекорд: ${r}</div>`:""}
+  <div class="arc-q">${esc(x.q)}</div>${ans}<div class="${c.tf?"arc-tf":"opts"}">${G.opts.map((o,i)=>`<button type="button" class="opt" data-arc="o:${i}">${c.tf?"":`<span class="ol">${"АБВГ"[i]}</span>`}<span class="pt">${esc(o)}</span></button>`).join("")}</div>`;
   upd();
 }
 function upd(){
-  const f=Math.max(0,Math.min(1,G.time/G.cfg.time));
+  const f=Math.max(0,Math.min(1,G.time/(G.cfg.time||G.cfg.qtime)));
   $a("arcT").textContent=Math.max(0,Math.ceil(G.time));$a("arcS").textContent=G.score;
   $a("arcCmb").textContent=G.combo>=3?"🔥 ×"+G.combo:"";
+  if($a("arcL"))$a("arcL").textContent="❤️".repeat(G.lives)+"🖤".repeat(G.cfg.lives-G.lives);
   $a("arcBi").style.width=f*100+"%";$a("arcBar").classList.toggle("low",f<.25);
 }
 function tick(dt){
@@ -4437,22 +4450,22 @@ function tick(dt){
   if(document.body.dataset.scr!=="s-arc"){stop();G=null;return}// ушли с экрана (например, завершился вход)
   if(G.lock||G.ask||document.hidden)return;
   G.time=Math.max(0,G.time-dt);upd();
-  if(G.time<=0)finish();
+  if(G.time<=0){if(G.cfg.lives)answer(-1);else finish()}
 }
 function pop(t,bad){const e=document.createElement("div");e.className="arc-pop"+(bad?" bad":"");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),900)}
 function answer(i){
-  if(!G||G.lock||G.ask||G.over||!(i in G.opts))return;G.lock=true;
-  const g=G,ok=g.opts[i]===g.q.a;
-  document.querySelectorAll("#arcBody .opt").forEach((b,k)=>{if(g.opts[k]===g.q.a)b.classList.add("right");else if(k===i)b.classList.add("wrongpick")});
+  if(!G||G.lock||G.ask||G.over||(i!==-1&&!(i in G.opts)))return;G.lock=true;// -1: время на вопрос вышло
+  const g=G,c=g.cfg,ok=i===g.right;
+  document.querySelectorAll("#arcBody .opt").forEach((b,k)=>{if(k===g.right)b.classList.add("right");else if(k===i)b.classList.add("wrongpick")});
   if(ok){
     g.score++;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
     const r=S.rec[g.mode]|0;
     if(r&&!g.beat&&g.score>r){g.beat=true;pop("👻 Рекорд побит!")}else if(g.combo%3===0)pop("🔥 ×"+g.combo);
-  }else{g.wrong++;g.combo=0;g.time=Math.max(0,g.time-g.cfg.pen);pop("−"+g.cfg.pen+" с",1)}
+  }else{g.wrong++;g.combo=0;if(c.lives){g.lives--;pop("−1 ❤️",1)}else{g.time=Math.max(0,g.time-c.pen);pop("−"+c.pen+" с",1)}}
   try{ok?beep(1):buzz()}catch(e){}
   upd();
-  const go=()=>{if(G!==g||document.body.dataset.scr!=="s-arc")return;if(g.ask){g.wait=go;return}if(g.time<=0)finish();else next()};
-  setTimeout(go,ok?250:500);
+  const go=()=>{if(G!==g||document.body.dataset.scr!=="s-arc")return;if(g.ask){g.wait=go;return}if(c.lives?g.lives<=0:g.time<=0)finish();else next()};
+  setTimeout(go,c.lives?(ok?600:1100):ok?250:500);
 }
 function finish(){
   if(!G||G.over)return;G.over=true;stop();
