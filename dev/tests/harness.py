@@ -1,7 +1,7 @@
 """Общая обвязка автотестов: локальный сервер, Chrome через Playwright, подмена базы.
 Ни один запрос не уходит наружу: *.supabase.co и всё не-localhost обрывается и записывается.
 Chrome: переменная CHROME или стандартный путь. Настоящая база и телефон не проверяются."""
-import functools, http.server, os, pathlib, sys, threading
+import functools, http.server, json, os, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -39,8 +39,8 @@ class Run:
         self.n += 1
         if not cond: self.fails += 1
         print(("OK   " if cond else "FAIL ") + what)
-    def page(self, db="fake", query="", viewport=(412, 732)):
-        """db: "fake" (база в памяти) или "down" (supabase-js не грузится)."""
+    def page(self, db="fake", query="", viewport=(412, 732), login=False, age=""):
+        """db: "fake" (база в памяти) или "down" (supabase-js не грузится); login: вошедший игрок с профилем «Тест»."""
         ctx = self.br.new_context(viewport={"width": viewport[0], "height": viewport[1]}, service_workers="block")
         pg = ctx.new_page()
         pg.errors, pg.external = [], []
@@ -59,5 +59,9 @@ class Run:
         pg.route("**/*", route)
         # окно подтверждения браузера не должно появляться: считаем вызовы
         pg.add_init_script("window.__confirms=0;window.confirm=()=>{window.__confirms++;return true};window.alert=()=>{window.__confirms++}")
+        if login:
+            uid = "00000000-0000-4000-8000-000000000001"
+            seed = [{"path": f"profiles/{uid}", "col": "profiles", "id": uid, "data": {"nick": "Тест", "age": age, "at": 1}}]
+            pg.add_init_script(f"window.__login=true;try{{localStorage.setItem('quiz_onb','1')}}catch(e){{}};window.__seed={json.dumps(seed)}")
         pg.goto(self.base + "/index.html" + query)
         return pg

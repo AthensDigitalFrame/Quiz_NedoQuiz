@@ -4,7 +4,7 @@
 (function(){
   const DB=window.__db=new Map(),RPC=window.__rpc=[],SEL=window.__sel=[];// __sel: [коллекция, строк отдано] на каждый select
   const UID="00000000-0000-4000-8000-000000000001";
-  let ses=null;
+  let ses=window.__login?{user:{id:UID}}:null;// __login: игрок уже вошёл
   const val=(r,c)=>{const m=/^data->>(.+)$/.exec(c);if(m)return r.data&&r.data[m[1]]!=null?String(r.data[m[1]]):null;return r[c]};
   const clone=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
   function q(){
