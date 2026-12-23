@@ -2610,6 +2610,7 @@ function recAnswer(q){
   if(!(ind(game.mode)||game.ch))return;
   const m2=me(),R=REC[code]||(REC[code]={});if(!m2||R[q])return;const x=bq(game,q);if(!x)return;
   R[q]={q:x.q,e:x.e||"",by:x.by||"",c:x.a,a:m2.aq===q?(m2.a||""):"",h:qkey(x),hard:x.d==="h"};
+  try{if(window.kpNote)kpNote(x,m2.aq===q&&m2.a===x.a)}catch(e){}
 }
 async function onEnd(){
   if(!game||!code||endDone[code])return;endDone[code]=1;
@@ -4198,7 +4199,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
   let swReg=null;
   try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
   /* автообновление: сравниваем версию сборки с version.json на сервере */
-  const BUILD="1296522936e1";
+  const BUILD="c2e45d37156f";
   if(/^https?:$/.test(location.protocol)&&BUILD.length>8){
     let shown=false,busy=false;
     const bar=()=>{
@@ -4389,9 +4390,15 @@ const $a=id=>document.getElementById(id);
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem(LSK)||"null")}catch(e){}
   S=Object.assign({v:1,rec:{},seen:[],tot:0,runs:0},s&&typeof s==="object"?s:{});
-  if(!S.rec||typeof S.rec!=="object")S.rec={};if(!Array.isArray(S.seen))S.seen=[];
+  if(!S.rec||typeof S.rec!=="object")S.rec={};if(!Array.isArray(S.seen))S.seen=[];S.kp=kpNorm(S.kp);
 }
 function save(){try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}
+/* История ответов по темам: kp.t[тема]=[ответов, верных], нужна для «Слабых тем». «Верю — не верю» сюда не идёт. */
+function kpNorm(k){k=k&&typeof k==="object"?k:{};const t={};Object.keys(k.t&&typeof k.t==="object"?k.t:{}).forEach(c=>{const v=k.t[c];if(Array.isArray(v))t[c]=[v[0]|0,v[1]|0]});return{...k,t}}
+function kpNote(x,ok){
+  if(!x||x.by||!x.q)return;if(!S)load();
+  const k=S.kp,t=k.t[x.c]||(k.t[x.c]=[0,0]);t[0]++;if(ok)t[1]++;save();
+}
 /* только короткие текстовые вопросы взрослых тем; 25, 26, 30, 31 — длинные или особые темы */
 /* в «Верю — не верю» вариантов не видно, поэтому вопросы «какое из этих…» не подходят */
 function pool(cfg){
@@ -4463,6 +4470,7 @@ function pop(t,bad){const e=document.createElement("div");e.className="arc-pop"+
 function answer(i){
   if(!G||G.lock||G.ask||G.over||(i!==-1&&!(i in G.opts)))return;G.lock=true;// -1: время на вопрос вышло
   const g=G,c=g.cfg,ok=i===g.right;
+  if(!c.tf)kpNote(g.q,ok);
   document.querySelectorAll("#arcBody .opt").forEach((b,k)=>{if(k===g.right)b.classList.add("right");else if(k===i)b.classList.add("wrongpick")});
   if(ok){
     g.score++;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
@@ -4488,6 +4496,7 @@ document.addEventListener("click",e=>{
   const k=b.dataset.arc;
   if(k.startsWith("m:"))start(k.slice(2));else if(k.startsWith("o:"))answer(+k.slice(2));else if(k==="back")backPress();
 });
+window.kpNote=kpNote;
 homeSub();
 })();
 </script>
