@@ -4223,7 +4223,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
   let swReg=null;
   try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
   /* автообновление: сравниваем версию сборки с version.json на сервере */
-  const BUILD="487c02104ea7";
+  const BUILD="6d224e07eda7";
   if(/^https?:$/.test(location.protocol)&&BUILD.length>8){
     let shown=false,busy=false;
     const bar=()=>{
@@ -4280,6 +4280,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
 
 /* ---- таблица обновлений: новые записи добавляются в НАЧАЛО массива ---- */
 const UPDATES=[
+  {id:"u81",d:"25 декабря",t:"Вызов другу",items:["⚔️ После «Блица», «Выживания» и «Верю — не верю» нажмите «Вызвать друга» и отправьте ссылку: друг получит те же вопросы в том же порядке","В конце видно, кто ответил верно больше раз, и можно отправить другу ответ","Регистрация не нужна ни вам, ни другу. На рекорды и рейтинг вызов не влияет"]},
   {id:"u80",d:"25 декабря",t:"Мастерство тем",items:["🏅 У каждой темы пять уровней: за 10, 30, 60, 100 и 150 верных ответов. Считаются «Играть», обычные партии и быстрые режимы","🧭 «Ваши знания»: сильные темы и те, что стоит подтянуть","Кнопка на главной, можно без регистрации. Ответы на этом устройстве с 23 декабря уже учтены"]},
   {id:"u79",d:"25 декабря",t:"Слабые темы",items:["🎯 «Слабые темы»: 10 вопросов из тем, где у вас меньше 60% верных ответов. Без таймера","Кнопка появится на главной, когда в такой теме наберётся 8 ответов. Можно без регистрации, хранится на этом устройстве"]},
   {id:"u78",d:"24 декабря",t:"Мои ошибки и избранное",items:["🧠 «Мои ошибки»: вопросы, где вы ошиблись, возвращаются через несколько дней, пока не запомнятся. Без таймера","⭐ Отмечайте вопросы звёздочкой — в игре «Играть», на итогах и в разборе партии — и повторяйте их в «Избранном»","Кнопки появятся на главной. Можно без регистрации, хранится на этом устройстве"]},
@@ -4513,7 +4514,38 @@ function pool(cfg){
   let H=null;try{H=hiddenQ()}catch(e){}
   return BANK.filter(x=>!x.i&&inTopic(x,-1)&&![25,26,30,31].includes(x.c)&&x.q.length<=150&&x.a.length<=60&&x.w.every(w=>w.length<=60)&&!(cfg.tf&&/из (этих|них|перечисленн|следующ|вариант)|(перечисленн|следующ)(ых|ие|их)/i.test(x.q))&&!(H&&H.size&&H.has(qkey(x))));
 }
+/* Вызов другу без базы: вопросы раунда и счёт лежат в ссылке #v=режим.верных.вопросы. Вопрос — 4 знака base36: индекс BANK*4+вариант
+   (вариант нужен «Верю — не верю»: 0 — показан верный ответ, 1–3 — неверный). После вопросов из ссылки идёт обычный подбор.
+   Вызов не идёт в рекорды: вопросы можно знать заранее. Темы недели в нём нет, сравниваем число верных */
+const CH_K="quiz_ch",CH_MAX=60;
+const chLink=g=>GAME_URL+"#v="+g.mode+"."+g.ok+"."+g.log.map(([i,v])=>(i*4+v).toString(36).padStart(4,"0")).join("");
+function chParse(s){
+  const m=/^([a-z]+)\.(\d{1,3})\.((?:[0-9a-z]{4})+)$/.exec(s||""),c=m&&Object.hasOwn(MODES_A,m[1])&&MODES_A[m[1]];if(!c||c.train)return null;
+  const list=m[3].match(/.{4}/g).slice(0,CH_MAX).map(k=>{const n=parseInt(k,36);return{x:BANK[n>>2],v:n&3}});
+  if(!+m[2]||list.some(q=>!q.x||q.x.i||!inTopic(q.x,-1))||c.total&&(list.length!==c.total||+m[2]>c.total))return null;
+  return{mode:m[1],ok:+m[2],list};
+}
+/* ссылку запоминаем до ответа игрока: страница может перезагрузиться при обновлении или входе */
+function chTake(){const m=/^#v=(.*)$/.exec(location.hash);if(!m)return;try{sessionStorage.setItem(CH_K,m[1]);history.replaceState(null,"",location.pathname+location.search)}catch(e){}chWait()}
+let chT=null;
+function chWait(){
+  clearInterval(chT);let s=null;try{s=sessionStorage.getItem(CH_K)}catch(e){}if(s===null)return;
+  chT=setInterval(()=>{
+    if(document.body.dataset.scr!=="s-home"||document.querySelector(".dlgbg")||!(document.body.classList.contains("guest")||ME&&LSg("quiz_onb")==="1"))return;
+    clearInterval(chT);const ch=chParse(s),done=()=>{try{sessionStorage.removeItem(CH_K)}catch(e){}};
+    (ch?askYes("⚔️ Вызов от друга",`${MODES_A[ch.mode].name}: у друга верных ответов — ${ch.ok}. Вам достанутся те же вопросы.`,"Принять","Не сейчас")
+      :askYes("Вызов не открылся","Ссылка неполная или игра на этом устройстве ещё не обновилась. Можно сыграть обычный «Блиц».","Сыграть","Закрыть")).then(y=>{done();if(y)start(ch?ch.mode:"blitz",ch)});
+  },300);
+}
+async function chShare(b){
+  const g=G;if(!g||!g.over||!g.log.length)return;
+  const c=g.cfg,old=b.textContent,txt=g.ch?`${c.ico} Ответ на вызов «${c.name}»: у меня верных — ${g.ok}, у тебя — ${g.ch.ok}.`:`${c.ico} «${c.name}» в «Квиз или Недоквиз»: у меня верных ответов — ${g.ok}. Вопросы те же, обгонишь?`,url=g.ch?GAME_URL:chLink(g);
+  try{if(navigator.share){await navigator.share({text:txt+"\n"+url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(txt+"\n"+url);b.textContent="Скопировано, отправьте другу ✓";setTimeout(()=>b.textContent=old,2400)}
+  catch(e){const n=$a("arcChL");if(n){n.hidden=false;n.value=txt+"\n"+url;n.select()}}
+}
 function pick(){
+  const cq=G.ch&&G.ch.list[G.n-1];if(cq){G.used.add(cq.x);S.seen.push(qkey(cq.x));S.seen=S.seen.slice(-400);return cq.x}
   if(G.list){const x=G.list[G.n-1];if(G.mode==="weak"){S.seen.push(qkey(x));S.seen=S.seen.slice(-400)}return x}
   const n=G.n,L=n<4?"e":n<10?"m":(Math.random()<.5?"h":"m"),seen=new Set(S.seen);
   let free=P.filter(x=>!G.used.has(x));if(!free.length){G.used.clear();free=P}
@@ -4557,12 +4589,12 @@ function mastOpen(){
   $a("arcBody").innerHTML=`<div class="card" id="arcKnow"><h2>🧭 Ваши знания</h2>${know}</div>
   <div class="card" id="arcMast" style="margin-top:14px"><div class="cardtitle"><h2 style="margin:0">Уровни</h2><span class="chip2">${rows.reduce((s,r)=>s+r.lv,0)} из ${rows.length*LEV.length}</span></div>${rows.map(r=>{const v=S.kp.t[r.c];return `<div class="arc-task${r.nx?"":" done"}"><div class="tb">${esc(TOPICS[r.c])}${v&&v[0]>=KP_MIN?` <small>${Math.floor(topicPc(r.c)*100)}% верных</small>`:""}<div class="tp"><i style="width:${r.nx?Math.floor((r.ok-r.pr)/(r.nx-r.pr)*100):100}%"></i></div></div><span class="tn">${r.nx?`ур. ${r.lv} · ${r.ok}/${r.nx}`:"ур. 5 · максимум"}</span></div>`}).join("")}</div>`;
 }
-function start(mode){
+function start(mode,ch){
   let cfg=MODES_A[mode],list=null;if(!cfg)return;
   load();
   if(cfg.train){list=mode==="weak"?weakList():(mode==="mis"?misDue():shuffled(favList(),Math.random)).slice(0,TRAIN_N).map(byKey);if(!list.length)return leave();cfg={...cfg,total:list.length}}
   else{P=pool(cfg);if(P.length<20)return}
-  stop();WD=null;G={mode,cfg,list,th:cfg.th?themeOf():-1,score:0,ok:0,wrong:0,combo:0,maxCombo:0,time:cfg.time||cfg.qtime,lives:cfg.lives||0,n:0,used:new Set(),q:null,opts:[],lock:false,ask:false,wait:null,over:false,miss:[]};
+  stop();WD=null;G={mode,cfg,list,ch:ch||null,log:[],th:cfg.th&&!ch?themeOf():-1,score:0,ok:0,wrong:0,combo:0,maxCombo:0,time:cfg.time||cfg.qtime,lives:cfg.lives||0,n:0,used:new Set(),q:null,opts:[],lock:false,ask:false,wait:null,over:false,miss:[]};
   cur="arc";show("s-arc");scrollTo(0,0);
   $a("arcTitle").textContent=cfg.ico+" "+cfg.name;$a("arcSub").textContent=cfg.desc;
   next();
@@ -4571,11 +4603,12 @@ function start(mode){
 }
 function next(){
   G.lock=false;G.n++;
-  const x=G.q=pick(),r=S.rec[G.mode]|0;const c=G.cfg;let ans="";
+  const x=G.q=pick(),r=S.rec[G.mode]|0;const c=G.cfg,cq=G.ch&&G.ch.list[G.n-1];let ans="",v=0;
   if(c.qtime)G.time=c.qtime;
-  if(c.tf){const yes=Math.random()<.5;G.opts=TF;G.right=yes?0:1;ans=`<div class="arc-ans">Ответ: <b>${esc(yes?x.a:x.w[Math.floor(Math.random()*x.w.length)])}</b></div>`}
+  if(c.tf){v=cq?cq.v:Math.random()<.5?0:1+Math.floor(Math.random()*x.w.length);G.opts=TF;G.right=v?1:0;ans=`<div class="arc-ans">Ответ: <b>${esc(v?x.w[v-1]:x.a)}</b></div>`}
   else{G.opts=shuffled([x.a,...x.w],Math.random);G.right=G.opts.indexOf(x.a)}
-  $a("arcBody").innerHTML=`<div class="arc-hud"><span>${c.total?`${G.n} из ${c.total}${c.train?"":" · "}`:""}${c.lives?`<span id="arcL" aria-label="Жизни: ${G.lives}"></span> · `:""}${c.train?"":'⏱ <span id="arcT"></span> с'}</span><span class="hc" id="arcCmb"></span><span>★ <span id="arcS"></span></span></div>${c.train?"":'<div class="arc-bar" id="arcBar"><i id="arcBi"></i></div>'}${r&&!c.train?`<div class="hint" style="margin:4px 2px 0;text-align:right">👻 Ваш рекорд: ${r}</div>`:""}
+  if(!c.train&&G.log.length<CH_MAX)G.log.push([BANK.indexOf(x),v]);
+  $a("arcBody").innerHTML=`<div class="arc-hud"><span>${c.total?`${G.n} из ${c.total}${c.train?"":" · "}`:""}${c.lives?`<span id="arcL" aria-label="Жизни: ${G.lives}"></span> · `:""}${c.train?"":'⏱ <span id="arcT"></span> с'}</span><span class="hc" id="arcCmb"></span><span>★ <span id="arcS"></span></span></div>${c.train?"":'<div class="arc-bar" id="arcBar"><i id="arcBi"></i></div>'}${G.ch?`<div class="hint" id="arcChH" style="margin:4px 2px 0;text-align:right">⚔️ У друга верных: ${G.ch.ok}</div>`:r&&!c.train?`<div class="hint" style="margin:4px 2px 0;text-align:right">👻 Ваш рекорд: ${r}</div>`:""}
   ${x.c===G.th?`<div class="arc-th" id="arcTh">🌟 Тема недели: ×2 очка</div>`:""}${x.i?`<img class="qimg" src="${esc(x.i)}" alt="">`:""}<div class="${c.total?"arc-qf":""}"><div class="arc-q">${esc(x.q)}</div>${c.total?star(qk(x)):""}</div>${ans}<div class="${c.tf?"arc-tf":"opts"}">${G.opts.map((o,i)=>`<button type="button" class="opt" data-arc="o:${i}">${c.tf?"":`<span class="ol">${"АБВГ"[i]}</span>`}<span class="pt">${esc(o)}</span></button>`).join("")}</div>`;
   upd();
 }
@@ -4602,8 +4635,8 @@ function answer(i){
   document.querySelectorAll("#arcBody .opt").forEach((b,k)=>{if(k===g.right)b.classList.add("right");else if(k===i)b.classList.add("wrongpick")});
   if(ok){
     g.ok++;g.score+=g.q.c===g.th?2:1;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
-    const r=S.rec[g.mode]|0;
-    if(r&&!g.beat&&g.score>r){g.beat=true;pop("👻 Рекорд побит!")}else if(g.combo%3===0)pop("🔥 ×"+g.combo);
+    const r=g.ch?g.ch.ok:S.rec[g.mode]|0;
+    if(r&&!g.beat&&g.score>r){g.beat=true;pop(g.ch?"⚔️ Вы впереди!":"👻 Рекорд побит!")}else if(g.combo%3===0)pop("🔥 ×"+g.combo);
   }else{g.wrong++;g.combo=0;if(c.total)g.miss.push(g.q);else if(c.lives){g.lives--;pop("−1 ❤️",1)}else{g.time=Math.max(0,g.time-c.pen);pop("−"+c.pen+" с",1)}}
   try{ok?beep(1):buzz()}catch(e){}
   upd();
@@ -4620,12 +4653,12 @@ function trainEnd(){
 function finish(){
   if(!G||G.over)return;G.over=true;stop();
   if(G.cfg.train)return trainEnd();
-  const m=G.mode,sc=G.score,old=S.rec[m]|0,isRec=sc>old;
+  const m=G.mode,sc=G.score,old=S.rec[m]|0,isRec=!G.ch&&sc>old,f=G.ch?G.ch.ok:0;
   if(isRec)S.rec[m]=sc;S.tot=(S.tot|0)+sc;S.runs=(S.runs|0)+1;save();const day=dayGame(m,G.ok,G.maxCombo,G.ok);
   $a("arcSub").textContent="Итоги раунда";
-  $a("arcBody").innerHTML=`<div class="arc-big">${sc}${G.cfg.total?" из "+G.cfg.total:""}</div><div class="arc-sub">${isRec?(old?"🎉 Новый рекорд!":"🎉 Первый рекорд!"):old?"Рекорд: "+old:"Попробуйте ещё раз"}</div>
+  $a("arcBody").innerHTML=`<div class="arc-big">${sc}${G.cfg.total?" из "+G.cfg.total:""}</div>${G.ch?`<div class="card" id="arcChN" style="text-align:center"><h2 style="margin:0 0 6px">${G.ok>f?"🏆 Победа":G.ok<f?"Друг впереди":"Ничья"}</h2>Верных ответов: у вас <b>${G.ok}</b>, у друга <b>${f}</b></div>`:""}<div class="arc-sub"${G.ch?" hidden":""}>${isRec?(old?"🎉 Новый рекорд!":"🎉 Первый рекорд!"):old?"Рекорд: "+old:"Попробуйте ещё раз"}</div>
   ${sc>G.ok?`<p class="hint" id="arcThN" style="text-align:center">🌟 Из них за тему недели: +${sc-G.ok}</p>`:""}<div class="arc-stats"><div><b>${G.ok}</b><small>верно</small></div><div><b>${G.wrong}</b><small>ошибок</small></div><div><b>×${G.maxCombo}</b><small>лучшая серия</small></div></div>${day.sk.length?`<div class="card" id="arcSkN" style="text-align:center">🔥 ${S.sk.n} ${dWord(S.sk.n)} подряд. Награда за серию: ${day.sk.map(k=>SK_MS[k]).join("")}</div>`:""}${day.all?'<div class="card" id="arcDayAll" style="text-align:center">✅ Все задания дня выполнены</div>':""}
-  <div class="row2" style="margin-top:12px"><button type="button" class="btn" data-arc="m:${m}">Ещё раз</button><button type="button" class="btn alt" data-arc="back">На главную</button></div>${missHtml()}${document.body.classList.contains("guest")?`<div class="card" style="margin-top:14px;text-align:center"><p style="margin:0 0 10px">С аккаунтом откроются рейтинг, команды и дуэли с друзьями.</p><button type="button" class="btn alt small" data-guest="up">Зарегистрироваться</button></div>`:""}`;
+  <div class="row2" style="margin-top:12px"><button type="button" class="btn" data-arc="m:${m}">${G.ch?"Обычный раунд":"Ещё раз"}</button>${G.ok||G.ch?`<button type="button" class="btn alt" data-arc="chal">${G.ch?"📤 Ответить другу":"⚔️ Вызвать друга"}</button>`:""}<button type="button" class="btn alt" data-arc="back">На главную</button></div><textarea id="arcChL" readonly hidden aria-label="Текст вызова со ссылкой" style="margin-top:10px"></textarea>${missHtml()}${document.body.classList.contains("guest")?`<div class="card" style="margin-top:14px;text-align:center"><p style="margin:0 0 10px">С аккаунтом откроются рейтинг, команды и дуэли с друзьями.</p><button type="button" class="btn alt small" data-guest="up">Зарегистрироваться</button></div>`:""}`;
 }
 /* ---------- Слово дня: одно на всех, слова не повторяются, пока не пройден весь список. Порядок WDW не менять ---------- */
 const WDW="аллея ангел арбуз арена бабка банка бегун берег билет блюдо бочка брюки будка буква вагон вальс ванна ветер взрыв вилка вихрь вишня волна ворон выбор вывод вьюга гамак гараж герой глина голос гонка город горох грипп гроза груша губка дверь дождь дымка жабра жажда жарка жених жизнь жираф забор зайка закон замок заряд зебра земля зерно игрок икона ислам кабан казна калач камыш канал капля карта касса квест кивок кисть клоун книга комар короб кость кошка крыша кукла купол кухня лавка лампа лапка ласка левша лента лодка ложка лунка магия мадам майка маска масло матка метро мечта мешок мираж молот мотор набор навык нация нитка номер носок обувь овраг огонь океан олень орган осень отряд палец палка парад парта пасха перец песок пилот пират пирог плечо плита повар пожар полка порог поток право прага принц птица пудра пушка пчела пятка радио рамка редис репка рынок сабля садик салат самбо санки сахар свеча север седло сироп скала склон слива слово смола совет сосна спина спорт ссора стадо стена степь сумка сфера сцена табло тайга танец театр терем тираж тоска трава тропа туман уголь удача улица успех факел фасад ферма фикус филин форма фраза фрукт халва хаски хобби хомяк хутор цифра чайка червь чехол шапка шарик шахта шашка школа шляпа шорох штаны штраф шутка экран эмаль эпоха эскиз юноша ягода якорь ясень".split(" ");
@@ -4685,11 +4718,12 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-arc]");if(!b)return;
   const k=b.dataset.arc;
-  if(k.startsWith("m:"))start(k.slice(2));else if(k.startsWith("o:"))answer(+k.slice(2));else if(k==="back")backPress();else if(k==="wd")wdOpen();else if(k==="mast")mastOpen();else if(k.startsWith("k:"))wdKey(k.slice(2));else if(k.startsWith("fv:")){const on=favTog(k.slice(3));b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on)}
+  if(k.startsWith("m:"))start(k.slice(2));else if(k.startsWith("o:"))answer(+k.slice(2));else if(k==="back")backPress();else if(k==="wd")wdOpen();else if(k==="mast")mastOpen();else if(k==="chal")chShare(b);else if(k.startsWith("k:"))wdKey(k.slice(2));else if(k.startsWith("fv:")){const on=favTog(k.slice(3));b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on)}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)homeSub()});// новый день
+window.addEventListener("hashchange",chTake);
 window.kpNote=(x,ok)=>{mark(x,ok);kpNote(x,ok)};window.arcDayGame=dayGame;window.arcSk=skInfo;window.misNote=misNote;window.favTog=favTog;window.favHas=favHas;
-homeSub();
+homeSub();chTake();chWait();
 })();
 </script>
 
