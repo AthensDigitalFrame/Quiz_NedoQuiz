@@ -47,6 +47,8 @@ def member(r):
     q = pg.text_content("#qno"); n = pg.locator("#steps i").count()
     r.ok(q.startswith("Вопрос 1 из 10") and n == 10, f"на экране «Вопрос 1 из 10», 10 делений ({q!r}, {n})")
     play(pg, 7)
+    pg.wait_for_timeout(1000)  # итог сначала виден сразу, затем счётчики пробегают от нуля
+    pg.wait_for_function("!document.querySelector('#endBody [data-cu]')", timeout=10000)
     t = pg.inner_text("#endBody")
     r.ok("7 из 10" in t and "+21" in t, f"итог: 7 из 10, рейтинг +21 ({' '.join(t.split())[:90]})")
     pts = pg.evaluate("me().pts")

@@ -85,6 +85,8 @@ def member(r):
     r.ok(True, "вошедший видит серию на главной (раньше не рисовалась)")
     pg.evaluate("ACH.streak=6;ACH.lastDay=prevDay(dayKey());drawDays()")
     r.ok("6 дней" in pg.inner_text("#streak") and "Сыграйте сегодня" in pg.inner_text("#streak"), "серия обычных партий учитывается")
+    e = pg.evaluate("()=>{const f=window.arcSk;delete window.arcSk;try{drawHome();return ''}catch(e){return String(e)}finally{window.arcSk=f}}")
+    r.ok(e == "", f"главная рисуется, пока модуль быстрых режимов ещё не загружен {e}")
     got = pg.evaluate("arcDayGame('',1,1,0).sk")
     r.ok(got == [3, 7] and "7 дней" in pg.inner_text("#streak"), f"быстрый режим продолжает ту же серию ({got})")
     r.ok(not pg.errors, f"вошедший: нет ошибок консоли ({pg.errors[:3]})")
