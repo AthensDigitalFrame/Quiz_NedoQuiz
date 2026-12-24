@@ -1110,7 +1110,7 @@ body[data-scr="s-home"] #bestFloat{display:block}
   <p class="sub">Блиц-квиз · дуэли команд · массовые турниры</p>
   <button class="btn playbig guestplay" data-arc="m:cls" id="guestPlay" type="button"><span class="pbi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></span><span class="pbt"><b>Играть</b><small>10 вопросов, без регистрации</small></span></button>
   <div class="quickrow" aria-label="Быстрые режимы, можно без регистрации"><button type="button" class="btn alt" data-arc="m:blitz" id="homeBlitz"><span class="qi">⚡</span>Блиц<small data-rec="blitz">60 секунд</small></button><button type="button" class="btn alt" data-arc="m:surv" id="homeSurv"><span class="qi">🛡️</span>Выживание<small data-rec="surv">3 жизни</small></button><button type="button" class="btn alt" data-arc="m:tf" id="homeTf"><span class="qi">🤔</span>Верю?<small data-rec="tf">да или нет</small></button><button type="button" class="btn alt wide" data-arc="wd" id="homeWd">🔤 Слово дня<small id="homeWdS">Угадайте слово из 5 букв</small></button></div>
-  <div class="quickrow two" id="homeTrain" hidden><button type="button" class="btn alt" data-arc="m:mis" id="homeMis">🧠 Мои ошибки<small id="homeMisS"></small></button><button type="button" class="btn alt" data-arc="m:fav" id="homeFav">⭐ Избранное<small id="homeFavS"></small></button><button type="button" class="btn alt wide" data-arc="m:weak" id="homeWeak" hidden>🎯 Слабые темы<small id="homeWeakS"></small></button></div>
+  <div class="quickrow two" id="homeTrain" hidden><button type="button" class="btn alt" data-arc="m:mis" id="homeMis">🧠 Мои ошибки<small id="homeMisS"></small></button><button type="button" class="btn alt" data-arc="m:fav" id="homeFav">⭐ Избранное<small id="homeFavS"></small></button><button type="button" class="btn alt wide" data-arc="m:weak" id="homeWeak" hidden>🎯 Слабые темы<small id="homeWeakS"></small></button><button type="button" class="btn alt wide" data-arc="mast" id="homeMast" hidden>🏅 Мастерство тем<small id="homeMastS"></small></button></div>
   <p class="hint" id="homeThm" style="text-align:center;margin:0 0 10px"></p>
   <details class="arc-day" id="homeTasks"><summary>📅 Задания дня <span id="homeTasksN"></span></summary><div id="homeTasksB"></div></details>
   <div class="card guestcard" id="guestBox">
@@ -4223,7 +4223,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
   let swReg=null;
   try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
   /* автообновление: сравниваем версию сборки с version.json на сервере */
-  const BUILD="1cd9499c380f";
+  const BUILD="487c02104ea7";
   if(/^https?:$/.test(location.protocol)&&BUILD.length>8){
     let shown=false,busy=false;
     const bar=()=>{
@@ -4280,6 +4280,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
 
 /* ---- таблица обновлений: новые записи добавляются в НАЧАЛО массива ---- */
 const UPDATES=[
+  {id:"u80",d:"25 декабря",t:"Мастерство тем",items:["🏅 У каждой темы пять уровней: за 10, 30, 60, 100 и 150 верных ответов. Считаются «Играть», обычные партии и быстрые режимы","🧭 «Ваши знания»: сильные темы и те, что стоит подтянуть","Кнопка на главной, можно без регистрации. Ответы на этом устройстве с 23 декабря уже учтены"]},
   {id:"u79",d:"25 декабря",t:"Слабые темы",items:["🎯 «Слабые темы»: 10 вопросов из тем, где у вас меньше 60% верных ответов. Без таймера","Кнопка появится на главной, когда в такой теме наберётся 8 ответов. Можно без регистрации, хранится на этом устройстве"]},
   {id:"u78",d:"24 декабря",t:"Мои ошибки и избранное",items:["🧠 «Мои ошибки»: вопросы, где вы ошиблись, возвращаются через несколько дней, пока не запомнятся. Без таймера","⭐ Отмечайте вопросы звёздочкой — в игре «Играть», на итогах и в разборе партии — и повторяйте их в «Избранном»","Кнопки появятся на главной. Можно без регистрации, хранится на этом устройстве"]},
   {id:"u77",d:"24 декабря",t:"Тема недели и награды за серию",items:["🌟 Каждую неделю — новая тема, одна на всех. В «Блице», «Выживании» и «Верю — не верю» верный ответ по ней даёт 2 очка","🔥 Играйте каждый день: на 3-й, 7-й, 14-й и 30-й день подряд — награда","Серия дней снова видна на главной, теперь и без регистрации"]},
@@ -4421,7 +4422,7 @@ const $a=id=>document.getElementById(id);
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem(LSK)||"null")}catch(e){}
   S=Object.assign({v:1,rec:{},seen:[],tot:0,runs:0},s&&typeof s==="object"?s:{});
-  if(!S.rec||typeof S.rec!=="object")S.rec={};if(!Array.isArray(S.seen))S.seen=[];S.kp=kpNorm(S.kp);if(!Array.isArray(S.fav))S.fav=[];if(!S.mis||typeof S.mis!=="object"||Array.isArray(S.mis))S.mis={};S.sk=Object.assign({n:0,b:0,l:"",g:{}},S.sk);if(!S.sk.g||typeof S.sk.g!=="object")S.sk.g={};taskDay();
+  if(!S.rec||typeof S.rec!=="object")S.rec={};if(!Array.isArray(S.seen))S.seen=[];S.kp=kpNorm(S.kp);S.mast=mastNorm(S.mast);if(!Array.isArray(S.fav))S.fav=[];if(!S.mis||typeof S.mis!=="object"||Array.isArray(S.mis))S.mis={};S.sk=Object.assign({n:0,b:0,l:"",g:{}},S.sk);if(!S.sk.g||typeof S.sk.g!=="object")S.sk.g={};taskDay();
 }
 function save(){try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}
 /* Задания дня: два постоянных и одно по дате. S.td — сколько дней выполнены все три */
@@ -4461,6 +4462,15 @@ function drawTasks(){
 }
 /* История ответов по темам: kp.t[тема]=[ответов, верных], нужна для «Слабых тем». «Верю — не верю» сюда не идёт. */
 function kpNorm(k){k=k&&typeof k==="object"?k:{};const t={};Object.keys(k.t&&typeof k.t==="object"?k.t:{}).forEach(c=>{const v=k.t[c];if(Array.isArray(v))t[c]=[v[0]|0,v[1]|0]});return{...k,t}}
+/* Мастерство: S.mast[тема]={n — ответов,ok — верных}, как в Яндекс-версии. Идут обычные партии и быстрые режимы с «Верю — не верю», тренировки нет.
+   Пока поля нет, начинаем с истории kp.t. Пороги LEV — верных ответов на уровень */
+const LEV=[10,30,60,100,150];
+function mastNorm(m){
+  const o={};if(!m||typeof m!=="object"||Array.isArray(m)){Object.keys(S.kp.t).forEach(c=>{o[c]={n:S.kp.t[c][0],ok:S.kp.t[c][1]}});return o}
+  Object.keys(m).forEach(c=>{const v=m[c];if(v&&typeof v==="object")o[c]={...v,n:v.n|0,ok:v.ok|0}});return o;
+}
+function mark(x,ok){if(!x||x.by||!x.q)return;if(!S)load();const m=S.mast[x.c]||(S.mast[x.c]={n:0,ok:0});m.n++;if(ok)m.ok++;save()}
+const mastRows=()=>TOPICS.map((t,c)=>c).filter(usual).map(c=>{const ok=S.mast[c]?S.mast[c].ok:0,lv=LEV.filter(l=>ok>=l).length;return{c,ok,lv,nx:LEV[lv]||0,pr:lv?LEV[lv-1]:0}});
 function kpNote(x,ok){
   if(!x||x.by||!x.q)return;if(!S)load();
   const k=S.kp,t=k.t[x.c]||(k.t[x.c]=[0,0]);t[0]++;if(ok)t[1]++;save();
@@ -4484,7 +4494,10 @@ const favList=()=>S.fav.filter(k=>byKey(k));
 const favHas=k=>{if(!S)load();return S.fav.includes(k)};
 /* «Слабые темы»: до трёх тем, где от KP_MIN ответов и верных меньше 60 %. Детские и особые темы не берём: в быстрых режимах их нет */
 const KP_MIN=8,topicPc=c=>{const v=S.kp.t[c];return v&&v[0]?v[1]/v[0]:0};
-const kpWeak=()=>Object.keys(S.kp.t).map(Number).filter(c=>TOPICS[c]&&!isKid(c)&&!HID.has(c)&&![PIC_T,25,26].includes(c)&&S.kp.t[c][0]>=KP_MIN&&topicPc(c)<.6).sort((a,b)=>topicPc(a)-topicPc(b)||S.kp.t[b][0]-S.kp.t[a][0]).slice(0,3);
+const usual=c=>!!TOPICS[c]&&!isKid(c)&&!HID.has(c)&&![PIC_T,25,26].includes(c);
+const kpJudged=()=>Object.keys(S.kp.t).map(Number).filter(c=>usual(c)&&S.kp.t[c][0]>=KP_MIN);
+const kpStrong=()=>kpJudged().filter(c=>topicPc(c)>=.7).sort((a,b)=>topicPc(b)-topicPc(a)||S.kp.t[b][0]-S.kp.t[a][0]).slice(0,3);
+const kpWeak=()=>kpJudged().filter(c=>topicPc(c)<.6).sort((a,b)=>topicPc(a)-topicPc(b)||S.kp.t[b][0]-S.kp.t[a][0]).slice(0,3);
 /* поровну из каждой темы, сначала новые для игрока и лёгкие */
 function weakList(){
   const seen=new Set(S.seen),lv=x=>x.d==="e"?0:x.d==="h"?2:1,all=pool({}),out=[];
@@ -4531,10 +4544,19 @@ function backPress(){
 function homeSub(){if(!S)load();taskDay();
   const mq=Object.keys(S.mis).filter(byKey).length,md=misDue().length,fv=favList().length,wk=kpWeak();
   $a("homeMis").hidden=!mq;$a("homeMis").disabled=!md;$a("homeMisS").textContent=md?"к повтору: "+md:"на сегодня всё";
-  $a("homeFav").hidden=!fv;$a("homeFavS").textContent="вопросов: "+fv;$a("homeWeak").hidden=!wk.length;$a("homeWeakS").textContent=wk.map(c=>TOPICS[c]).join(", ");$a("homeTrain").hidden=!mq&&!fv&&!wk.length;
+  $a("homeFav").hidden=!fv;$a("homeFavS").textContent="вопросов: "+fv;$a("homeWeak").hidden=!wk.length;$a("homeWeakS").textContent=wk.map(c=>TOPICS[c]).join(", ");const ms=mastRows(),lv=ms.reduce((s,r)=>s+r.lv,0),any=ms.some(r=>S.mast[r.c]);$a("homeMast").hidden=!any;$a("homeMastS").textContent=`уровней: ${lv} из ${ms.length*LEV.length}`;$a("homeTrain").hidden=!mq&&!fv&&!wk.length&&!any;
   drawTasks();drawDays();$a("homeThm").textContent="Тема недели: "+TOPICS[themeOf()]+". В «Блице», «Выживании» и «Верю?» за неё ×2 очка";
   const w=S.wd&&S.wd.day===dayKey()?S.wd:null;$a("homeWdS").textContent=w&&w.done?(w.win?"Сегодня угадано ✅":"Новое слово завтра"):w&&w.g&&w.g.length?`Попыток осталось: ${6-w.g.length}`:"Угадайте слово из 5 букв";
   document.querySelectorAll("#s-home [data-rec]").forEach(e=>{const r=S.rec[e.dataset.rec]|0;if(r)e.textContent="рекорд: "+r})}
+function mastOpen(){
+  stop();G=null;WD=null;load();cur="arc";show("s-arc");scrollTo(0,0);
+  $a("arcTitle").textContent="🏅 Мастерство тем";$a("arcSub").textContent="Верные ответы повышают уровень темы";
+  const nm=l=>l.map(c=>esc(TOPICS[c])).join(", "),st=kpStrong(),wk=kpWeak(),rows=mastRows().sort((a,b)=>b.lv-a.lv||b.ok-a.ok);
+  const know=!kpJudged().length?`<p class="hint" style="margin:0">Сыграйте ещё немного: после ${KP_MIN} ответов в теме здесь появятся ваши сильные темы и те, что стоит подтянуть.</p>`
+    :(st.length?`<p style="margin:0 0 6px">💪 <b>Сильные темы:</b> ${nm(st)}</p>`:"")+(wk.length?`<p style="margin:0 0 10px">🌱 <b>Стоит подтянуть:</b> ${nm(wk)}</p><button type="button" class="btn" data-arc="m:weak">🎯 Тренировать слабые темы</button>`:'<p class="hint" style="margin:0">Слабых тем сейчас нет.</p>');
+  $a("arcBody").innerHTML=`<div class="card" id="arcKnow"><h2>🧭 Ваши знания</h2>${know}</div>
+  <div class="card" id="arcMast" style="margin-top:14px"><div class="cardtitle"><h2 style="margin:0">Уровни</h2><span class="chip2">${rows.reduce((s,r)=>s+r.lv,0)} из ${rows.length*LEV.length}</span></div>${rows.map(r=>{const v=S.kp.t[r.c];return `<div class="arc-task${r.nx?"":" done"}"><div class="tb">${esc(TOPICS[r.c])}${v&&v[0]>=KP_MIN?` <small>${Math.floor(topicPc(r.c)*100)}% верных</small>`:""}<div class="tp"><i style="width:${r.nx?Math.floor((r.ok-r.pr)/(r.nx-r.pr)*100):100}%"></i></div></div><span class="tn">${r.nx?`ур. ${r.lv} · ${r.ok}/${r.nx}`:"ур. 5 · максимум"}</span></div>`}).join("")}</div>`;
+}
 function start(mode){
   let cfg=MODES_A[mode],list=null;if(!cfg)return;
   load();
@@ -4576,7 +4598,7 @@ function pop(t,bad){const e=document.createElement("div");e.className="arc-pop"+
 function answer(i){
   if(!G||G.lock||G.ask||G.over||(i!==-1&&!(i in G.opts)))return;G.lock=true;// -1: время на вопрос вышло
   const g=G,c=g.cfg,ok=i===g.right;
-  misNote(g.q,ok,g.mode==="mis");if(!c.tf&&(!c.train||g.mode==="weak"))kpNote(g.q,ok);
+  misNote(g.q,ok,g.mode==="mis");if(!c.train)mark(g.q,ok);if(!c.tf&&(!c.train||g.mode==="weak"))kpNote(g.q,ok);
   document.querySelectorAll("#arcBody .opt").forEach((b,k)=>{if(k===g.right)b.classList.add("right");else if(k===i)b.classList.add("wrongpick")});
   if(ok){
     g.ok++;g.score+=g.q.c===g.th?2:1;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
@@ -4663,10 +4685,10 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-arc]");if(!b)return;
   const k=b.dataset.arc;
-  if(k.startsWith("m:"))start(k.slice(2));else if(k.startsWith("o:"))answer(+k.slice(2));else if(k==="back")backPress();else if(k==="wd")wdOpen();else if(k.startsWith("k:"))wdKey(k.slice(2));else if(k.startsWith("fv:")){const on=favTog(k.slice(3));b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on)}
+  if(k.startsWith("m:"))start(k.slice(2));else if(k.startsWith("o:"))answer(+k.slice(2));else if(k==="back")backPress();else if(k==="wd")wdOpen();else if(k==="mast")mastOpen();else if(k.startsWith("k:"))wdKey(k.slice(2));else if(k.startsWith("fv:")){const on=favTog(k.slice(3));b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on)}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)homeSub()});// новый день
-window.kpNote=kpNote;window.arcDayGame=dayGame;window.arcSk=skInfo;window.misNote=misNote;window.favTog=favTog;window.favHas=favHas;
+window.kpNote=(x,ok)=>{mark(x,ok);kpNote(x,ok)};window.arcDayGame=dayGame;window.arcSk=skInfo;window.misNote=misNote;window.favTog=favTog;window.favHas=favHas;
 homeSub();
 })();
 </script>
