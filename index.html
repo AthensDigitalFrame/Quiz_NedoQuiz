@@ -1110,7 +1110,7 @@ body[data-scr="s-home"] #bestFloat{display:block}
   <p class="sub">Блиц-квиз · дуэли команд · массовые турниры</p>
   <button class="btn playbig guestplay" data-arc="m:cls" id="guestPlay" type="button"><span class="pbi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></span><span class="pbt"><b>Играть</b><small>10 вопросов, без регистрации</small></span></button>
   <div class="quickrow" aria-label="Быстрые режимы, можно без регистрации"><button type="button" class="btn alt" data-arc="m:blitz" id="homeBlitz"><span class="qi">⚡</span>Блиц<small data-rec="blitz">60 секунд</small></button><button type="button" class="btn alt" data-arc="m:surv" id="homeSurv"><span class="qi">🛡️</span>Выживание<small data-rec="surv">3 жизни</small></button><button type="button" class="btn alt" data-arc="m:tf" id="homeTf"><span class="qi">🤔</span>Верю?<small data-rec="tf">да или нет</small></button><button type="button" class="btn alt wide" data-arc="wd" id="homeWd">🔤 Слово дня<small id="homeWdS">Угадайте слово из 5 букв</small></button></div>
-  <div class="quickrow two" id="homeTrain" hidden><button type="button" class="btn alt" data-arc="m:mis" id="homeMis">🧠 Мои ошибки<small id="homeMisS"></small></button><button type="button" class="btn alt" data-arc="m:fav" id="homeFav">⭐ Избранное<small id="homeFavS"></small></button></div>
+  <div class="quickrow two" id="homeTrain" hidden><button type="button" class="btn alt" data-arc="m:mis" id="homeMis">🧠 Мои ошибки<small id="homeMisS"></small></button><button type="button" class="btn alt" data-arc="m:fav" id="homeFav">⭐ Избранное<small id="homeFavS"></small></button><button type="button" class="btn alt wide" data-arc="m:weak" id="homeWeak" hidden>🎯 Слабые темы<small id="homeWeakS"></small></button></div>
   <p class="hint" id="homeThm" style="text-align:center;margin:0 0 10px"></p>
   <details class="arc-day" id="homeTasks"><summary>📅 Задания дня <span id="homeTasksN"></span></summary><div id="homeTasksB"></div></details>
   <div class="card guestcard" id="guestBox">
@@ -4223,7 +4223,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
   let swReg=null;
   try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
   /* автообновление: сравниваем версию сборки с version.json на сервере */
-  const BUILD="70521a27fa90";
+  const BUILD="1cd9499c380f";
   if(/^https?:$/.test(location.protocol)&&BUILD.length>8){
     let shown=false,busy=false;
     const bar=()=>{
@@ -4280,6 +4280,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
 
 /* ---- таблица обновлений: новые записи добавляются в НАЧАЛО массива ---- */
 const UPDATES=[
+  {id:"u79",d:"25 декабря",t:"Слабые темы",items:["🎯 «Слабые темы»: 10 вопросов из тем, где у вас меньше 60% верных ответов. Без таймера","Кнопка появится на главной, когда в такой теме наберётся 8 ответов. Можно без регистрации, хранится на этом устройстве"]},
   {id:"u78",d:"24 декабря",t:"Мои ошибки и избранное",items:["🧠 «Мои ошибки»: вопросы, где вы ошиблись, возвращаются через несколько дней, пока не запомнятся. Без таймера","⭐ Отмечайте вопросы звёздочкой — в игре «Играть», на итогах и в разборе партии — и повторяйте их в «Избранном»","Кнопки появятся на главной. Можно без регистрации, хранится на этом устройстве"]},
   {id:"u77",d:"24 декабря",t:"Тема недели и награды за серию",items:["🌟 Каждую неделю — новая тема, одна на всех. В «Блице», «Выживании» и «Верю — не верю» верный ответ по ней даёт 2 очка","🔥 Играйте каждый день: на 3-й, 7-й, 14-й и 30-й день подряд — награда","Серия дней снова видна на главной, теперь и без регистрации"]},
   {id:"u76",d:"24 декабря",t:"Слово дня и задания дня",items:["🔤 «Слово дня»: угадайте слово из 5 букв за 6 попыток, каждый день новое, одно на всех","📅 Три задания на день — вверху главной. Считаются и быстрые режимы, и обычные игры","Можно без регистрации, результат хранится на этом устройстве"]},
@@ -4410,7 +4411,8 @@ const MODES_A={
   cls:{ico:"🎯",name:"Играть",desc:"10 вопросов, от лёгких к сложным.",total:10,qtime:20},
   tf:{ico:"🤔",name:"Верю — не верю",desc:"Верно ли утверждение? 60 секунд, ошибка −5 секунд.",time:60,pen:5,tf:true,th:true},
   mis:{ico:"🧠",name:"Работа над ошибками",desc:"Без таймера. Вопросы, где вы ошиблись.",train:true},
-  fav:{ico:"⭐",name:"Избранное",desc:"Без таймера. Вопросы, которые вы отметили.",train:true}
+  fav:{ico:"⭐",name:"Избранное",desc:"Без таймера. Вопросы, которые вы отметили.",train:true},
+  weak:{ico:"🎯",name:"Слабые темы",desc:"Без таймера. Темы, которые стоит подтянуть.",train:true}
 };
 const TF=["✅ Верно","❌ Неверно"];
 let S=null,G=null,tm=null,P=[];
@@ -4465,7 +4467,7 @@ function kpNote(x,ok){
 }
 /* «Работа над ошибками» и «Избранное»: S.mis[ключ]={s — верных повторов подряд,d — день повтора}, S.fav=[ключи]. Ключ и сроки как в Яндекс-версии.
    Ошибка в игре → повтор сегодня; верно в тренировке → через MIS_DAYS[s] дней, после пяти верных вопрос усвоен; ошибка в тренировке → завтра.
-   Тренировка не идёт в рекорды, задания дня, серию и историю по темам */
+   Тренировка не идёт в рекорды, задания дня и серию; в историю по темам идут только «Слабые темы» */
 const MIS_DAYS=[1,3,7,14,30],MIS_MAX=300,FAV_MAX=200,TRAIN_N=10;
 const qk=x=>hstr(x.q)+":"+(x.i||"");
 let QH=null;const byKey=k=>{if(!QH){QH=new Map();BANK.forEach(x=>{const h=qk(x);if(!HID.has(x.c)&&!QH.has(h))QH.set(h,x)})}return QH.get(k)};
@@ -4480,6 +4482,16 @@ function misNote(x,ok,train){
 const misDue=()=>{const t=dayKey(),M=S.mis;return Object.keys(M).filter(k=>M[k]&&String(M[k].d)<=t&&byKey(k)).sort((a,b)=>(M[a].s|0)-(M[b].s|0)||String(M[a].d).localeCompare(String(M[b].d)))};
 const favList=()=>S.fav.filter(k=>byKey(k));
 const favHas=k=>{if(!S)load();return S.fav.includes(k)};
+/* «Слабые темы»: до трёх тем, где от KP_MIN ответов и верных меньше 60 %. Детские и особые темы не берём: в быстрых режимах их нет */
+const KP_MIN=8,topicPc=c=>{const v=S.kp.t[c];return v&&v[0]?v[1]/v[0]:0};
+const kpWeak=()=>Object.keys(S.kp.t).map(Number).filter(c=>TOPICS[c]&&!isKid(c)&&!HID.has(c)&&![PIC_T,25,26].includes(c)&&S.kp.t[c][0]>=KP_MIN&&topicPc(c)<.6).sort((a,b)=>topicPc(a)-topicPc(b)||S.kp.t[b][0]-S.kp.t[a][0]).slice(0,3);
+/* поровну из каждой темы, сначала новые для игрока и лёгкие */
+function weakList(){
+  const seen=new Set(S.seen),lv=x=>x.d==="e"?0:x.d==="h"?2:1,all=pool({}),out=[];
+  const per=kpWeak().map(c=>shuffled(all.filter(x=>x.c===c),Math.random).sort((a,b)=>seen.has(qkey(a))-seen.has(qkey(b))||lv(a)-lv(b)));
+  for(let i=0;i<TRAIN_N;i++)per.forEach(l=>{if(l[i]&&out.length<TRAIN_N)out.push(l[i])});
+  return out.sort((a,b)=>lv(a)-lv(b));
+}
 function favTog(k){if(!S)load();const i=S.fav.indexOf(k);if(i>=0)S.fav.splice(i,1);else{S.fav.push(k);if(S.fav.length>FAV_MAX)S.fav.shift()}save();return i<0}
 const star=k=>{const on=favHas(k);return `<button type="button" class="arc-fav" data-arc="fv:${esc(k)}" aria-pressed="${on}" aria-label="В избранное">${on?"★":"☆"}</button>`};
 /* только короткие текстовые вопросы взрослых тем; 25, 26, 30, 31 — длинные или особые темы */
@@ -4489,7 +4501,7 @@ function pool(cfg){
   return BANK.filter(x=>!x.i&&inTopic(x,-1)&&![25,26,30,31].includes(x.c)&&x.q.length<=150&&x.a.length<=60&&x.w.every(w=>w.length<=60)&&!(cfg.tf&&/из (этих|них|перечисленн|следующ|вариант)|(перечисленн|следующ)(ых|ие|их)/i.test(x.q))&&!(H&&H.size&&H.has(qkey(x))));
 }
 function pick(){
-  if(G.list)return G.list[G.n-1];
+  if(G.list){const x=G.list[G.n-1];if(G.mode==="weak"){S.seen.push(qkey(x));S.seen=S.seen.slice(-400)}return x}
   const n=G.n,L=n<4?"e":n<10?"m":(Math.random()<.5?"h":"m"),seen=new Set(S.seen);
   let free=P.filter(x=>!G.used.has(x));if(!free.length){G.used.clear();free=P}
   if(G.th>=0&&Math.random()<.3){const t=free.filter(x=>x.c===G.th);if(t.length)free=t}
@@ -4517,16 +4529,16 @@ function backPress(){
   askYes("Выйти из раунда?",g.cfg.train?"Ответы уже учтены, продолжить можно позже.":"Результат этого раунда не сохранится.","Выйти","Играть дальше").then(y=>{g.ask=false;if(G!==g)return;if(y)leave();else if(g.wait){const f=g.wait;g.wait=null;f()}});
 }
 function homeSub(){if(!S)load();taskDay();
-  const mq=Object.keys(S.mis).filter(byKey).length,md=misDue().length,fv=favList().length;
+  const mq=Object.keys(S.mis).filter(byKey).length,md=misDue().length,fv=favList().length,wk=kpWeak();
   $a("homeMis").hidden=!mq;$a("homeMis").disabled=!md;$a("homeMisS").textContent=md?"к повтору: "+md:"на сегодня всё";
-  $a("homeFav").hidden=!fv;$a("homeFavS").textContent="вопросов: "+fv;$a("homeTrain").hidden=!mq&&!fv;
+  $a("homeFav").hidden=!fv;$a("homeFavS").textContent="вопросов: "+fv;$a("homeWeak").hidden=!wk.length;$a("homeWeakS").textContent=wk.map(c=>TOPICS[c]).join(", ");$a("homeTrain").hidden=!mq&&!fv&&!wk.length;
   drawTasks();drawDays();$a("homeThm").textContent="Тема недели: "+TOPICS[themeOf()]+". В «Блице», «Выживании» и «Верю?» за неё ×2 очка";
   const w=S.wd&&S.wd.day===dayKey()?S.wd:null;$a("homeWdS").textContent=w&&w.done?(w.win?"Сегодня угадано ✅":"Новое слово завтра"):w&&w.g&&w.g.length?`Попыток осталось: ${6-w.g.length}`:"Угадайте слово из 5 букв";
   document.querySelectorAll("#s-home [data-rec]").forEach(e=>{const r=S.rec[e.dataset.rec]|0;if(r)e.textContent="рекорд: "+r})}
 function start(mode){
   let cfg=MODES_A[mode],list=null;if(!cfg)return;
   load();
-  if(cfg.train){list=(mode==="mis"?misDue():shuffled(favList(),Math.random)).slice(0,TRAIN_N).map(byKey);if(!list.length)return leave();cfg={...cfg,total:list.length}}
+  if(cfg.train){list=mode==="weak"?weakList():(mode==="mis"?misDue():shuffled(favList(),Math.random)).slice(0,TRAIN_N).map(byKey);if(!list.length)return leave();cfg={...cfg,total:list.length}}
   else{P=pool(cfg);if(P.length<20)return}
   stop();WD=null;G={mode,cfg,list,th:cfg.th?themeOf():-1,score:0,ok:0,wrong:0,combo:0,maxCombo:0,time:cfg.time||cfg.qtime,lives:cfg.lives||0,n:0,used:new Set(),q:null,opts:[],lock:false,ask:false,wait:null,over:false,miss:[]};
   cur="arc";show("s-arc");scrollTo(0,0);
@@ -4564,7 +4576,7 @@ function pop(t,bad){const e=document.createElement("div");e.className="arc-pop"+
 function answer(i){
   if(!G||G.lock||G.ask||G.over||(i!==-1&&!(i in G.opts)))return;G.lock=true;// -1: время на вопрос вышло
   const g=G,c=g.cfg,ok=i===g.right;
-  misNote(g.q,ok,g.mode==="mis");if(!c.tf&&!c.train)kpNote(g.q,ok);
+  misNote(g.q,ok,g.mode==="mis");if(!c.tf&&(!c.train||g.mode==="weak"))kpNote(g.q,ok);
   document.querySelectorAll("#arcBody .opt").forEach((b,k)=>{if(k===g.right)b.classList.add("right");else if(k===i)b.classList.add("wrongpick")});
   if(ok){
     g.ok++;g.score+=g.q.c===g.th?2:1;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
@@ -4578,9 +4590,9 @@ function answer(i){
 }
 const missHtml=()=>G.miss.length?`<div class="card" style="margin-top:14px"><h2>Верные ответы</h2>${G.miss.map(x=>`<div class="arc-qf" style="margin:8px 0"><p style="margin:0">${esc(x.q)}<br><b style="color:var(--ok)">${esc(x.a)}</b>${G.cfg.train&&x.e?`<br><small>${esc(x.e)}</small>`:""}</p>${star(qk(x))}</div>`).join("")}</div>`:"";
 function trainEnd(){
-  const mis=G.mode==="mis",left=mis?misDue().length:favList().length;homeSub();
+  const mis=G.mode==="mis",weak=G.mode==="weak",left=mis?misDue().length:weak?kpWeak().length:favList().length;homeSub();
   $a("arcSub").textContent="Итоги тренировки";
-  $a("arcBody").innerHTML=`<div class="arc-big">${G.ok} из ${G.cfg.total}</div>${mis?`<div class="card" id="arcMisN" style="text-align:center">${left?`Сегодня ещё к повтору: <b>${left}</b>`:"На сегодня всё повторено"}<br><small>Верные ответы вернутся через несколько дней. После пяти верных повторов вопрос считается усвоенным.</small></div>`:""}
+  $a("arcBody").innerHTML=`<div class="arc-big">${G.ok} из ${G.cfg.total}</div>${mis?`<div class="card" id="arcMisN" style="text-align:center">${left?`Сегодня ещё к повтору: <b>${left}</b>`:"На сегодня всё повторено"}<br><small>Верные ответы вернутся через несколько дней. После пяти верных повторов вопрос считается усвоенным.</small></div>`:""}${weak?`<div class="card" id="arcWeakN" style="text-align:center">${[...new Set(G.list.map(x=>x.c))].map(c=>`${esc(TOPICS[c])}: <b>${Math.floor(topicPc(c)*100)}%</b> верных`).join("<br>")}<br><small>${left?"Тема уйдёт из слабых, когда верных станет 60%.":"Слабых тем сейчас нет."}${G.miss.length?" Ошибки добавлены в «Мои ошибки».":""}</small></div>`:""}
   <div class="row2" style="margin-top:12px">${left?`<button type="button" class="btn" data-arc="m:${G.mode}">${mis?"Продолжить":"Ещё раз"}</button>`:""}<button type="button" class="btn alt" data-arc="back">На главную</button></div>${missHtml()}`;
 }
 function finish(){
