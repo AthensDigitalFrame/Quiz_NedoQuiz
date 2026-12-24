@@ -31,6 +31,7 @@ def typ(pg, w):
 def word(r):
     pg = home(r)
     pg.click("#homeWd")
+    pg.wait_for_function("document.activeElement===document.body")  # Chrome снимает фокус со скрытой кнопки не сразу, иначе Enter нажмёт её
     w, words = answer(pg)
     r.ok(len(words) == len(set(words)) and all(len(x) == 5 for x in words), f"в списке {len(words)} разных слов по 5 букв")
     for c in "ара": pg.evaluate("k=>{document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}))}", c)  # кириллицу Playwright не нажимает

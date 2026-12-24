@@ -807,6 +807,7 @@ body.guest #rankbar,body.guest #nowplay,body.guest #boards{display:none!importan
 .stk .fl{font-size:20px;filter:drop-shadow(0 0 6px rgba(255,140,30,.7))}.stk b{color:#ffb347}
 .stk.risk{border-color:rgba(255,90,70,.55);animation:stkp 2s ease-in-out infinite}
 .stk.off{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);opacity:.85}.stk.off .fl{filter:grayscale(1)}
+.stk small{display:block;margin-top:2px;font-size:12px;opacity:.8}
 .stk .ck{margin-left:auto;font-style:normal;color:#3ddc84;font-weight:700}
 @keyframes stkp{50%{box-shadow:0 0 0 4px rgba(255,90,70,.15)}}
 .resumebtn{margin:0 0 10px;background:linear-gradient(135deg,#2fe38a,#1fb36a)!important;color:#06281a!important;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -817,7 +818,7 @@ body.guest #rankbar,body.guest #nowplay,body.guest #boards{display:none!importan
 .rcn .rcg{font-size:13px;white-space:nowrap}
 .rce{display:flex;gap:6px}.rce button{flex:1;padding:6px 0;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:18px;cursor:pointer}
 .rce button.on{border-color:#f5c542;background:rgba(245,197,66,.18)}
-body.guest #streak,body.guest #resume{display:none!important}
+body.guest #resume{display:none!important}body.guest #streak{margin-top:10px}
 .rcn .pic{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
 
 /* рамки */
@@ -921,6 +922,7 @@ body[data-scr=s-tv] .bnav,body[data-scr=s-tv] #donate,body[data-scr=s-tv] #updBt
 .arc-bar{height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:12px}
 .arc-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),#ff8c28);transition:width .12s linear}.arc-bar.low i{background:var(--bad)}
 .arc-q{font:600 19px/1.35 Inter,system-ui;margin:6px 0 14px;overflow-wrap:anywhere}
+.arc-th{color:var(--gold);font-weight:700;font-size:14px;margin:4px 0}
 .arc-pop{position:fixed;left:50%;top:38%;transform:translateX(-50%);font:800 28px var(--disp);color:var(--gold);pointer-events:none;animation:arcpop .8s ease-out forwards;z-index:80;text-shadow:0 2px 12px rgba(0,0,0,.6)}.arc-pop.bad{color:var(--bad)}
 @keyframes arcpop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}25%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
 .arc-big{font:800 52px/1 var(--disp);color:var(--gold);text-align:center;margin:10px 0 2px}.arc-sub{text-align:center;color:var(--mut);margin-bottom:10px}
@@ -1105,6 +1107,7 @@ body[data-scr="s-home"] #bestFloat{display:block}
   <p class="sub">Блиц-квиз · дуэли команд · массовые турниры</p>
   <button class="btn playbig guestplay" data-arc="m:cls" id="guestPlay" type="button"><span class="pbi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></span><span class="pbt"><b>Играть</b><small>10 вопросов, без регистрации</small></span></button>
   <div class="quickrow" aria-label="Быстрые режимы, можно без регистрации"><button type="button" class="btn alt" data-arc="m:blitz" id="homeBlitz"><span class="qi">⚡</span>Блиц<small data-rec="blitz">60 секунд</small></button><button type="button" class="btn alt" data-arc="m:surv" id="homeSurv"><span class="qi">🛡️</span>Выживание<small data-rec="surv">3 жизни</small></button><button type="button" class="btn alt" data-arc="m:tf" id="homeTf"><span class="qi">🤔</span>Верю?<small data-rec="tf">да или нет</small></button><button type="button" class="btn alt wide" data-arc="wd" id="homeWd">🔤 Слово дня<small id="homeWdS">Угадайте слово из 5 букв</small></button></div>
+  <p class="hint" id="homeThm" style="text-align:center;margin:0 0 10px"></p>
   <details class="arc-day" id="homeTasks"><summary>📅 Задания дня <span id="homeTasksN"></span></summary><div id="homeTasksB"></div></details>
   <div class="card guestcard" id="guestBox">
     <h2>Аккаунт — рейтинг и команды</h2>
@@ -2086,8 +2089,8 @@ function drawHome(){
   const sc=statsCache[uid];
   $("homeRank").textContent=sc?`${sc.top.i} ${sc.top.n}`:"…";
   if(!sc)loadMyStats().then(()=>{if(cur==="home")drawHome()});
-  if(!ACH)loadAch().then(()=>{if(cur==="home"){drawDaily();drawStreak()}});
-  drawDaily();drawStreak();drawResume();drawRankBar();drawBoards();
+  if(!ACH)loadAch().then(()=>{if(cur==="home"){drawDaily();drawDays()}});
+  drawDaily();drawDays();drawResume();drawRankBar();drawBoards();
   const mine=ME.team;
   const items=[];
   Object.keys(challenges).sort((a,b)=>((+challenges[b].createdAt||0))-((+challenges[a].createdAt||0))).forEach(id=>{
@@ -2390,13 +2393,14 @@ function qrSvg(text,px){
 }
 
 /* ---- серия, продолжить, реакции ---- */
-function drawStreak(){
+const dWord=n=>n%10===1&&n%100!==11?"день":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"дня":"дней";
+function drawDays(){
   const el=$("streak");if(!el)return;
-  const a=ACH;if(!a){el.innerHTML="";return}
-  const st=curStreak(a),today=a.lastDay===dayKey();
-  if(!st){el.innerHTML=`<div class="stk off"><span class="fl">🔥</span><span>Сыграйте сегодня, чтобы начать серию дней подряд</span></div>`;return}
-  const w=st%10===1&&st%100!==11?"день":(st%10>=2&&st%10<=4&&(st%100<10||st%100>=20))?"дня":"дней";
-  el.innerHTML=`<div class="stk${today?"":" risk"}"><span class="fl">🔥</span><span>Играете <b>${st} ${w}</b> подряд${today?"":". Сыграйте сегодня, чтобы не потерять серию"}</span>${today?'<i class="ck">✓</i>':""}</div>`;
+  const a=document.body.classList.contains("guest")?null:ACH;if(!a&&!document.body.classList.contains("guest")){el.innerHTML="";return}
+  const k=arcSk(curStreak(a)),st=k.n,today=k.today||!!a&&a.lastDay===dayKey();
+  const nx=k.nx?`Награда ${k.ic} на ${k.nx}-й день подряд`:"Все награды за серию получены",rw=`<small>${k.got?"Ваши награды: "+k.got+" · ":""}${nx}</small>`;
+  if(!st){el.innerHTML=`<div class="stk off"><span class="fl">🔥</span><span>Сыграйте сегодня, чтобы начать серию дней подряд${rw}</span></div>`;return}
+  el.innerHTML=`<div class="stk${today?"":" risk"}"><span class="fl">🔥</span><span>Играете <b>${st} ${dWord(st)}</b> подряд${today?"":". Сыграйте сегодня, чтобы не потерять серию"}${rw}</span>${today?'<i class="ck">✓</i>':""}</div>`;
 }
 let resChk={c:"",at:0,ok:false};
 async function drawResume(){
@@ -4214,7 +4218,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
   let swReg=null;
   try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
   /* автообновление: сравниваем версию сборки с version.json на сервере */
-  const BUILD="8a76597bf20f";
+  const BUILD="3064dd2c42f6";
   if(/^https?:$/.test(location.protocol)&&BUILD.length>8){
     let shown=false,busy=false;
     const bar=()=>{
@@ -4271,6 +4275,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
 
 /* ---- таблица обновлений: новые записи добавляются в НАЧАЛО массива ---- */
 const UPDATES=[
+  {id:"u77",d:"24 декабря",t:"Тема недели и награды за серию",items:["🌟 Каждую неделю — новая тема, одна на всех. В «Блице», «Выживании» и «Верю — не верю» верный ответ по ней даёт 2 очка","🔥 Играйте каждый день: на 3-й, 7-й, 14-й и 30-й день подряд — награда","Серия дней снова видна на главной, теперь и без регистрации"]},
   {id:"u76",d:"24 декабря",t:"Слово дня и задания дня",items:["🔤 «Слово дня»: угадайте слово из 5 букв за 6 попыток, каждый день новое, одно на всех","📅 Три задания на день — вверху главной. Считаются и быстрые режимы, и обычные игры","Можно без регистрации, результат хранится на этом устройстве"]},
   {id:"u75",d:"23 декабря",t:"«Играть» стало быстрее",items:["10 вопросов по 20 секунд вместо 15 по 45","Рейтинг и рекорды считаются по прежней шкале: за верный ответ теперь от 75 до 150 очков","Играть можно сразу, без регистрации. Аккаунт нужен для рейтинга, команд и дуэлей"]},
   {id:"u74",d:"23 декабря",t:"Выживание и «Верю — не верю»",items:["🛡️ «Выживание»: три жизни, вопросы всё сложнее","🤔 «Верю — не верю»: 60 секунд, верно ли утверждение","Все три быстрых режима — вверху главной, можно без регистрации"]},
@@ -4394,10 +4399,10 @@ async function drawGStats(){
 "use strict";
 const LSK="quiz_arc";
 const MODES_A={
-  blitz:{ico:"⚡",name:"Блиц на время",desc:"60 секунд. Ошибка забирает 5 секунд.",time:60,pen:5},
-  surv:{ico:"🛡️",name:"Выживание",desc:"Три жизни, 20 секунд на вопрос, вопросы всё сложнее.",lives:3,qtime:20},
+  blitz:{ico:"⚡",name:"Блиц на время",desc:"60 секунд. Ошибка забирает 5 секунд.",time:60,pen:5,th:true},
+  surv:{ico:"🛡️",name:"Выживание",desc:"Три жизни, 20 секунд на вопрос, вопросы всё сложнее.",lives:3,qtime:20,th:true},
   cls:{ico:"🎯",name:"Играть",desc:"10 вопросов, от лёгких к сложным.",total:10,qtime:20},
-  tf:{ico:"🤔",name:"Верю — не верю",desc:"Верно ли утверждение? 60 секунд, ошибка −5 секунд.",time:60,pen:5,tf:true}
+  tf:{ico:"🤔",name:"Верю — не верю",desc:"Верно ли утверждение? 60 секунд, ошибка −5 секунд.",time:60,pen:5,tf:true,th:true}
 };
 const TF=["✅ Верно","❌ Неверно"];
 let S=null,G=null,tm=null,P=[];
@@ -4406,7 +4411,7 @@ const $a=id=>document.getElementById(id);
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem(LSK)||"null")}catch(e){}
   S=Object.assign({v:1,rec:{},seen:[],tot:0,runs:0},s&&typeof s==="object"?s:{});
-  if(!S.rec||typeof S.rec!=="object")S.rec={};if(!Array.isArray(S.seen))S.seen=[];S.kp=kpNorm(S.kp);taskDay();
+  if(!S.rec||typeof S.rec!=="object")S.rec={};if(!Array.isArray(S.seen))S.seen=[];S.kp=kpNorm(S.kp);S.sk=Object.assign({n:0,b:0,l:"",g:{}},S.sk);if(!S.sk.g||typeof S.sk.g!=="object")S.sk.g={};taskDay();
 }
 function save(){try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}
 /* Задания дня: два постоянных и одно по дате. S.td — сколько дней выполнены все три */
@@ -4416,12 +4421,28 @@ function taskDay(){
   const x=TASKX[hstr(d)%TASKX.length];
   S.day=d;S.claimed=false;S.tasks=[{k:"runs",n:"Сыграть 2 игры",g:2,p:0},{k:"ok",n:"Дать 15 верных ответов",g:15,p:0},{...x,p:0}];
 }
-/* вернёт true, если этой игрой закрыты все задания */
+/* Тема недели: одна на всех, по кругу без повторов; в режимах с th вопросы по ней чаще и дают 2 очка. В «Играть» её нет: условия у всех равные.
+   Порядок THEMES не менять. Нет тем с картинками, особых и тех, где мало коротких вопросов */
+const THEMES=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,23,33,34,35];
+const themeOf=()=>shuffled(THEMES,rng(hstr("theme")))[weekId()%THEMES.length];
+/* Серия дней: S.sk={n,b — лучшая,l — последний день,g — полученные награды}. Пока нет магазина, награда — значок без звёзд */
+const SK_MS={3:"🥉",7:"🥈",14:"🥇",30:"👑"},SK_K=Object.keys(SK_MS).map(Number);
+function skTouch(){
+  const t=dayKey(),y=prevDay(t),k=S.sk,a=document.body.classList.contains("guest")?null:ACH;
+  const main=a?a.lastDay===t?a.streak|0:a.lastDay===y?(a.streak|0)+1:0:0;// серия обычных партий: игроку показываем одну общую
+  k.n=Math.max(k.l===t?k.n|0:k.l===y?(k.n|0)+1:1,main);k.l=t;k.b=Math.max(k.b|0,k.n);
+  const got=SK_K.filter(m=>k.n>=m&&!k.g[m]);got.forEach(m=>{k.g[m]=1});return got;
+}
+function skInfo(main){
+  if(!S)load();const t=dayKey(),k=S.sk,n=Math.max(k.l===t||k.l===prevDay(t)?k.n|0:0,main|0),nx=SK_K.find(m=>m>n&&!k.g[m])||0;
+  return{n,today:k.l===t,nx,ic:SK_MS[nx]||"",got:SK_K.filter(m=>k.g[m]).map(m=>SK_MS[m]).join("")};
+}
+/* вернёт: all — этой игрой закрыты все задания, sk — новые награды за серию */
 function dayGame(mode,ok,combo,sc){
   load();
   S.tasks.forEach(t=>{const p=t.p|0;t.p=t.k==="runs"?p+1:t.k==="ok"?p+(ok|0):t.k==="combo"?Math.max(p,combo|0):t.k===mode?Math.max(p,sc|0):p});
   const all=!S.claimed&&S.tasks.every(t=>t.p>=t.g);if(all){S.claimed=true;S.td=(S.td|0)+1}
-  save();homeSub();return all;
+  const sk=skTouch();save();homeSub();return{all,sk};
 }
 function drawTasks(){
   const done=S.tasks.filter(t=>(t.p|0)>=t.g).length;
@@ -4443,6 +4464,7 @@ function pool(cfg){
 function pick(){
   const n=G.n,L=n<4?"e":n<10?"m":(Math.random()<.5?"h":"m"),seen=new Set(S.seen);
   let free=P.filter(x=>!G.used.has(x));if(!free.length){G.used.clear();free=P}
+  if(G.th>=0&&Math.random()<.3){const t=free.filter(x=>x.c===G.th);if(t.length)free=t}
   const fresh=free.filter(x=>!seen.has(qkey(x)));
   const c=[fresh.filter(x=>x.d===L),free.filter(x=>x.d===L),fresh,free].find(l=>l.length);
   const x=c[Math.floor(Math.random()*c.length)];
@@ -4466,13 +4488,13 @@ function backPress(){
   const g=G;g.ask=true;
   askYes("Выйти из раунда?","Результат этого раунда не сохранится.","Выйти","Играть дальше").then(y=>{g.ask=false;if(G!==g)return;if(y)leave();else if(g.wait){const f=g.wait;g.wait=null;f()}});
 }
-function homeSub(){if(!S)load();taskDay();drawTasks();
+function homeSub(){if(!S)load();taskDay();drawTasks();drawDays();$a("homeThm").textContent="Тема недели: "+TOPICS[themeOf()]+". В «Блице», «Выживании» и «Верю?» за неё ×2 очка";
   const w=S.wd&&S.wd.day===dayKey()?S.wd:null;$a("homeWdS").textContent=w&&w.done?(w.win?"Сегодня угадано ✅":"Новое слово завтра"):w&&w.g&&w.g.length?`Попыток осталось: ${6-w.g.length}`:"Угадайте слово из 5 букв";
   document.querySelectorAll("#s-home [data-rec]").forEach(e=>{const r=S.rec[e.dataset.rec]|0;if(r)e.textContent="рекорд: "+r})}
 function start(mode){
   const cfg=MODES_A[mode];if(!cfg)return;
   load();P=pool(cfg);if(P.length<20)return;
-  stop();WD=null;G={mode,cfg,score:0,wrong:0,combo:0,maxCombo:0,time:cfg.time||cfg.qtime,lives:cfg.lives||0,n:0,used:new Set(),q:null,opts:[],lock:false,ask:false,wait:null,over:false,miss:[]};
+  stop();WD=null;G={mode,cfg,th:cfg.th?themeOf():-1,score:0,ok:0,wrong:0,combo:0,maxCombo:0,time:cfg.time||cfg.qtime,lives:cfg.lives||0,n:0,used:new Set(),q:null,opts:[],lock:false,ask:false,wait:null,over:false,miss:[]};
   cur="arc";show("s-arc");scrollTo(0,0);
   $a("arcTitle").textContent=cfg.ico+" "+cfg.name;$a("arcSub").textContent=cfg.desc;
   next();
@@ -4486,7 +4508,7 @@ function next(){
   if(c.tf){const yes=Math.random()<.5;G.opts=TF;G.right=yes?0:1;ans=`<div class="arc-ans">Ответ: <b>${esc(yes?x.a:x.w[Math.floor(Math.random()*x.w.length)])}</b></div>`}
   else{G.opts=shuffled([x.a,...x.w],Math.random);G.right=G.opts.indexOf(x.a)}
   $a("arcBody").innerHTML=`<div class="arc-hud"><span>${c.total?`${G.n} из ${c.total} · `:""}${c.lives?`<span id="arcL" aria-label="Жизни: ${G.lives}"></span> · `:""}⏱ <span id="arcT"></span> с</span><span class="hc" id="arcCmb"></span><span>★ <span id="arcS"></span></span></div><div class="arc-bar" id="arcBar"><i id="arcBi"></i></div>${r?`<div class="hint" style="margin:4px 2px 0;text-align:right">👻 Ваш рекорд: ${r}</div>`:""}
-  <div class="arc-q">${esc(x.q)}</div>${ans}<div class="${c.tf?"arc-tf":"opts"}">${G.opts.map((o,i)=>`<button type="button" class="opt" data-arc="o:${i}">${c.tf?"":`<span class="ol">${"АБВГ"[i]}</span>`}<span class="pt">${esc(o)}</span></button>`).join("")}</div>`;
+  ${x.c===G.th?`<div class="arc-th" id="arcTh">🌟 Тема недели: ×2 очка</div>`:""}<div class="arc-q">${esc(x.q)}</div>${ans}<div class="${c.tf?"arc-tf":"opts"}">${G.opts.map((o,i)=>`<button type="button" class="opt" data-arc="o:${i}">${c.tf?"":`<span class="ol">${"АБВГ"[i]}</span>`}<span class="pt">${esc(o)}</span></button>`).join("")}</div>`;
   upd();
 }
 function upd(){
@@ -4510,7 +4532,7 @@ function answer(i){
   if(!c.tf)kpNote(g.q,ok);
   document.querySelectorAll("#arcBody .opt").forEach((b,k)=>{if(k===g.right)b.classList.add("right");else if(k===i)b.classList.add("wrongpick")});
   if(ok){
-    g.score++;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
+    g.ok++;g.score+=g.q.c===g.th?2:1;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
     const r=S.rec[g.mode]|0;
     if(r&&!g.beat&&g.score>r){g.beat=true;pop("👻 Рекорд побит!")}else if(g.combo%3===0)pop("🔥 ×"+g.combo);
   }else{g.wrong++;g.combo=0;if(c.total)g.miss.push(g.q);else if(c.lives){g.lives--;pop("−1 ❤️",1)}else{g.time=Math.max(0,g.time-c.pen);pop("−"+c.pen+" с",1)}}
@@ -4522,10 +4544,10 @@ function answer(i){
 function finish(){
   if(!G||G.over)return;G.over=true;stop();
   const m=G.mode,sc=G.score,old=S.rec[m]|0,isRec=sc>old;
-  if(isRec)S.rec[m]=sc;S.tot=(S.tot|0)+sc;S.runs=(S.runs|0)+1;save();const dayAll=dayGame(m,sc,G.maxCombo,sc);
+  if(isRec)S.rec[m]=sc;S.tot=(S.tot|0)+sc;S.runs=(S.runs|0)+1;save();const day=dayGame(m,G.ok,G.maxCombo,G.ok);
   $a("arcSub").textContent="Итоги раунда";
   $a("arcBody").innerHTML=`<div class="arc-big">${sc}${G.cfg.total?" из "+G.cfg.total:""}</div><div class="arc-sub">${isRec?(old?"🎉 Новый рекорд!":"🎉 Первый рекорд!"):old?"Рекорд: "+old:"Попробуйте ещё раз"}</div>
-  <div class="arc-stats"><div><b>${sc}</b><small>верно</small></div><div><b>${G.wrong}</b><small>ошибок</small></div><div><b>×${G.maxCombo}</b><small>лучшая серия</small></div></div>${dayAll?'<div class="card" id="arcDayAll" style="text-align:center">✅ Все задания дня выполнены</div>':""}
+  ${sc>G.ok?`<p class="hint" id="arcThN" style="text-align:center">🌟 Из них за тему недели: +${sc-G.ok}</p>`:""}<div class="arc-stats"><div><b>${G.ok}</b><small>верно</small></div><div><b>${G.wrong}</b><small>ошибок</small></div><div><b>×${G.maxCombo}</b><small>лучшая серия</small></div></div>${day.sk.length?`<div class="card" id="arcSkN" style="text-align:center">🔥 ${S.sk.n} ${dWord(S.sk.n)} подряд. Награда за серию: ${day.sk.map(k=>SK_MS[k]).join("")}</div>`:""}${day.all?'<div class="card" id="arcDayAll" style="text-align:center">✅ Все задания дня выполнены</div>':""}
   <div class="row2" style="margin-top:12px"><button type="button" class="btn" data-arc="m:${m}">Ещё раз</button><button type="button" class="btn alt" data-arc="back">На главную</button></div>${G.miss.length?`<div class="card" style="margin-top:14px"><h2>Верные ответы</h2>${G.miss.map(x=>`<p style="margin:8px 0">${esc(x.q)}<br><b style="color:var(--ok)">${esc(x.a)}</b></p>`).join("")}</div>`:""}${document.body.classList.contains("guest")?`<div class="card" style="margin-top:14px;text-align:center"><p style="margin:0 0 10px">С аккаунтом откроются рейтинг, команды и дуэли с друзьями.</p><button type="button" class="btn alt small" data-guest="up">Зарегистрироваться</button></div>`:""}`;
 }
 /* ---------- Слово дня: одно на всех, слова не повторяются, пока не пройден весь список. Порядок WDW не менять ---------- */
@@ -4589,7 +4611,7 @@ document.addEventListener("click",e=>{
   if(k.startsWith("m:"))start(k.slice(2));else if(k.startsWith("o:"))answer(+k.slice(2));else if(k==="back")backPress();else if(k==="wd")wdOpen();else if(k.startsWith("k:"))wdKey(k.slice(2));
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)homeSub()});// новый день
-window.kpNote=kpNote;window.arcDayGame=dayGame;
+window.kpNote=kpNote;window.arcDayGame=dayGame;window.arcSk=skInfo;
 homeSub();
 })();
 </script>
