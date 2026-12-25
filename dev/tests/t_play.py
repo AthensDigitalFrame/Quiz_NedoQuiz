@@ -62,7 +62,7 @@ def rules(r):
     pg = r.page(login=True, age="k2")
     pg.wait_for_function("document.body.dataset.scr==='s-home'&&!!ME", timeout=20000)
     mk = "async a=>{curTopic=a[0];if(a[1])ME.age='';const c=await makeGame(a[2],[],a[3]);const d=__db.get('games/'+c).data;return [d.qs.length,d.time,d.n||0]}"
-    r.ok(pg.evaluate(mk, [-1, False, "solo", None]) == [10, 45, 10], "ребёнку 45 секунд на вопрос")
+    r.ok(pg.evaluate(mk, [-1, False, "solo", None]) == [10, 20, 10], "старый детский профиль играет как все: 20 секунд")
     r.ok(pg.evaluate(mk, [38, True, "solo", None]) == [10, 45, 10], "ребусы: 45 секунд на вопрос")
     v = [pg.evaluate(mk, [-1, True, m, None])[0::2] for m in ("evening", "pvp", "blitz", "duel")]
     r.ok(v == [[15, 0]] * 4, f"в остальных режимах по-прежнему 15 вопросов ({v})")
