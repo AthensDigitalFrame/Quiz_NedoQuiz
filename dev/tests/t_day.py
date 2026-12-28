@@ -65,6 +65,32 @@ def word(r):
     for x in [x for x in words if x != w3][:6]: typ(pg, x)
     s = pg.evaluate(S)
     r.ok(w3.upper() in pg.inner_text("#wdEnd") and s["wd"]["st"] == 0 and s["wdS"]["best"] == 2 and s["wdS"]["w"] == 2, "шесть промахов: слово показано, серия сброшена, лучшая сохранена")
+    # ещё слова в тот же день
+    seen = [w3]
+    for i in range(3):
+        pg.click("[data-arc=wdx]")
+        x = pg.evaluate(S + ".wdx.w"); seen.append(x)
+        r.ok(pg.locator(".wd-kb").count() == 1 and pg.locator(".wd-c.w0,.wd-c.w1,.wd-c.w2").count() == 0, f"ещё слово {i + 1}: пустое поле")
+        if i == 1:  # уход на главную посреди слова
+            typ(pg, next(v for v in words if v != x))
+            pg.click("#s-arc .top [data-arc=back]")
+            r.ok("осталось: 5" in pg.inner_text("#homeWdS"), "на главной виден остаток попыток дополнительного слова")
+            pg.reload(); pg.wait_for_function(READY, timeout=20000); pg.click("#homeWd")
+            r.ok(pg.evaluate(S + ".wdx.w") == x and pg.locator(".wd-c.w0,.wd-c.w1,.wd-c.w2").count() == 5, "дополнительное слово продолжается после перезагрузки")
+        if i == 2:
+            for v in [v for v in words if v != x][:6]: typ(pg, v)
+            r.ok(x.upper() in pg.inner_text("#wdEnd"), "проигранное дополнительное слово показано")
+        else:
+            typ(pg, x)
+            r.ok("Угадали" in pg.inner_text("#wdEnd"), "дополнительное слово угадано")
+    s = pg.evaluate(S)
+    r.ok(len(set(seen)) == 4 and s["wdS"]["w"] == 4 and s["wdS"]["best"] == 2 and s["wd"]["st"] == 0, "слова разные, отгаданные посчитаны, серия дней не тронута")
+    pg.clock.set_fixed_time("2027-03-13T12:00:00Z")
+    pg.click("[data-arc=wdx]")
+    w4, _ = answer(pg)
+    r.ok("Слово дня" in pg.inner_text("#arcTitle"), "после полуночи «Ещё слово» открывает новое слово дня")
+    typ(pg, w4)
+    r.ok(pg.evaluate(S + ".wd.win"), "новое слово дня принимается")
     r.ok(not pg.errors, f"слово: нет ошибок консоли ({pg.errors[:3]})")
 
 def tasks(r):

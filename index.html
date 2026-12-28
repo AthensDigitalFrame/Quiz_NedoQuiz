@@ -4210,7 +4210,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
   let swReg=null;
   try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
   /* автообновление: сравниваем версию сборки с version.json на сервере */
-  const BUILD="edcd13216c93";
+  const BUILD="3143d12f1dfb";
   if(/^https?:$/.test(location.protocol)&&BUILD.length>8){
     let shown=false,busy=false;
     const bar=()=>{
@@ -4267,6 +4267,7 @@ setInterval(()=>{if(db&&uid&&!seenLoaded)seenLoad();seenDraw()},1200);
 
 /* ---- таблица обновлений: новые записи добавляются в НАЧАЛО массива ---- */
 const UPDATES=[
+  {id:"u83",d:"28 декабря",t:"«Слово дня» без ограничений",items:["🔤 После слова дня нажмите «Ещё слово» и играйте сколько хотите","Слово дня по-прежнему одно на всех, и серия дней считается только по нему"]},
   {id:"u82",d:"25 декабря",t:"Детских тем больше нет",items:["Убраны темы «Малыши», «Школьники» и «Подростки», а с ними выбор возраста в профиле и отдельный детский рейтинг","Остальные темы, рекорды и история партий не изменились"]},
   {id:"u81",d:"25 декабря",t:"Вызов другу",items:["⚔️ После «Блица», «Выживания» и «Верю — не верю» нажмите «Вызвать друга» и отправьте ссылку: друг получит те же вопросы в том же порядке","В конце видно, кто ответил верно больше раз, и можно отправить другу ответ","Регистрация не нужна ни вам, ни другу. На рекорды и рейтинг вызов не влияет"]},
   {id:"u80",d:"25 декабря",t:"Мастерство тем",items:["🏅 У каждой темы пять уровней: за 10, 30, 60, 100 и 150 верных ответов. Считаются «Играть», обычные партии и быстрые режимы","🧭 «Ваши знания»: сильные темы и те, что стоит подтянуть","Кнопка на главной, можно без регистрации. Ответы на этом устройстве с 23 декабря уже учтены"]},
@@ -4566,7 +4567,7 @@ function homeSub(){if(!S)load();taskDay();
   $a("homeMis").hidden=!mq;$a("homeMis").disabled=!md;$a("homeMisS").textContent=md?"к повтору: "+md:"на сегодня всё";
   $a("homeFav").hidden=!fv;$a("homeFavS").textContent="вопросов: "+fv;$a("homeWeak").hidden=!wk.length;$a("homeWeakS").textContent=wk.map(c=>TOPICS[c]).join(", ");const ms=mastRows(),lv=ms.reduce((s,r)=>s+r.lv,0),any=ms.some(r=>S.mast[r.c]);$a("homeMast").hidden=!any;$a("homeMastS").textContent=`уровней: ${lv} из ${ms.length*LEV.length}`;$a("homeTrain").hidden=!mq&&!fv&&!wk.length&&!any;
   drawTasks();drawDays();$a("homeThm").textContent="Тема недели: "+TOPICS[themeOf()]+". В «Блице», «Выживании» и «Верю?» за неё ×2 очка";
-  const w=S.wd&&S.wd.day===dayKey()?S.wd:null;$a("homeWdS").textContent=w&&w.done?(w.win?"Сегодня угадано ✅":"Новое слово завтра"):w&&w.g&&w.g.length?`Попыток осталось: ${6-w.g.length}`:"Угадайте слово из 5 букв";
+  const w=S.wd&&S.wd.day===dayKey()?S.wd:null;$a("homeWdS").textContent=w&&w.done?(wdxOn()?`Ещё слово, попыток осталось: ${6-S.wdx.g.length}`:w.win?"Угадано ✅ Сыграть ещё":"Сыграть ещё слово"):w&&w.g&&w.g.length?`Попыток осталось: ${6-w.g.length}`:"Угадайте слово из 5 букв";
   document.querySelectorAll("#s-home [data-rec]").forEach(e=>{const r=S.rec[e.dataset.rec]|0;if(r)e.textContent="рекорд: "+r})}
 function mastOpen(){
   stop();G=null;WD=null;load();cur="arc";show("s-arc");scrollTo(0,0);
@@ -4664,13 +4665,21 @@ function wdScore(g,w){
   for(let i=0;i<5;i++){if(r[i]!==2&&left[g[i]]>0){r[i]=1;left[g[i]]--}}
   return r;
 }
-function wdOpen(){
-  stop();G=null;wdLoad();WD={cur:""};cur="arc";show("s-arc");scrollTo(0,0);
-  $a("arcTitle").textContent="🔤 Слово дня";$a("arcSub").textContent="Слово из 5 букв, 6 попыток. Вместо Ё пишите Е.";
+/* Дополнительные слова после слова дня, сколько угодно: S.wdx={i,w,g,done,win}. В серию дней не идут */
+function wdxOn(){const x=S.wdx;return !!(x&&typeof x.w==="string"&&x.w.length===5&&Array.isArray(x.g)&&x.g.length&&!x.done)}
+function wdxNew(){// слова дня за 30 дней до и после сегодняшнего не берём
+  const t=WDO.indexOf(wdWord()),L=WDO.length,o=shuffled(WDW,rng(hstr("wdx")));let i=S.wdx?S.wdx.i|0:0,w,d;
+  do{w=o[i++%L];d=(WDO.indexOf(w)-t+L)%L}while(d<=30||d>=L-30);
+  S.wdx={i,w,g:[],done:false,win:false};save();
+}
+function wdOpen(more){
+  stop();G=null;wdLoad();wdWord();const x=S.wd.done&&(more||wdxOn());if(x&&!wdxOn())wdxNew();
+  WD={cur:"",x};cur="arc";show("s-arc");scrollTo(0,0);
+  $a("arcTitle").textContent=x?"🔤 Ещё слово":"🔤 Слово дня";$a("arcSub").textContent="Слово из 5 букв, 6 попыток. Вместо Ё пишите Е.";
   wdDraw();
 }
 function wdDraw(){
-  const w=wdWord(),st=S.wd,ss=S.wdS,keyc={},NM=["нет в слове","не на своём месте","на своём месте"];let rows="";
+  const x=WD.x,st=x?S.wdx:S.wd,w=x?st.w:wdWord(),ss=S.wdS,keyc={},NM=["нет в слове","не на своём месте","на своём месте"];let rows="";
   for(let r=0;r<6;r++){
     const g=st.g[r],sc=g?wdScore(g,w):null,t=g||(r===st.g.length&&!st.done?WD.cur:"");let c="";
     for(let i=0;i<5;i++){
@@ -4681,19 +4690,19 @@ function wdDraw(){
   }
   const key=(k,t,x)=>`<button type="button" class="wd-k ${x||"k"+(keyc[k]||0)}" data-arc="k:${k}"${k==="del"?' aria-label="Стереть букву"':""}>${t}</button>`;
   const kb=KB.map(l=>`<div class="wd-kr">${[...l].map(c=>key(c,c.toUpperCase())).join("")}</div>`).join("")+`<div class="wd-kr">${key("ent","ВВОД","wide")}${key("del","⌫","wide")}</div>`;
-  const end=st.win?`🎉 Угадали! Попыток: ${st.g.length} из 6${st.st>1?`<br>Серия: ${st.st} дн.`:""}`:`Слово было: <b>${esc(w.toUpperCase())}</b>. Завтра будет новое.`;
-  $a("arcBody").innerHTML=`<div class="wd-grid">${rows}</div><p id="wdErr" class="hint" role="status" style="text-align:center;min-height:18px;margin:6px 0">${st.g.length||st.done?"":"Зелёная — буква на месте, жёлтая — есть в слове, но не здесь"}</p>${st.done?`<div class="card" id="wdEnd" style="text-align:center">${end}</div><div class="row2"><button type="button" class="btn alt" data-arc="back">На главную</button></div>`:`<div class="wd-kb">${kb}</div>`}<p class="hint" style="text-align:center;margin-top:8px">Отгадано слов: ${ss.w|0} · лучшая серия: ${ss.best|0}</p>`;
+  const end=st.win?`🎉 Угадали! Попыток: ${st.g.length} из 6${st.st>1?`<br>Серия: ${st.st} дн.`:""}`:`Слово было: <b>${esc(w.toUpperCase())}</b>.${x?"":" Новое слово дня — завтра."}`;
+  $a("arcBody").innerHTML=`<div class="wd-grid">${rows}</div><p id="wdErr" class="hint" role="status" style="text-align:center;min-height:18px;margin:6px 0">${st.g.length||st.done?"":"Зелёная — буква на месте, жёлтая — есть в слове, но не здесь"}</p>${st.done?`<div class="card" id="wdEnd" style="text-align:center">${end}</div><div class="row2"><button type="button" class="btn" data-arc="wdx">Ещё слово</button><button type="button" class="btn alt" data-arc="back">На главную</button></div>`:`<div class="wd-kb">${kb}</div>`}<p class="hint" style="text-align:center;margin-top:8px">Отгадано слов: ${ss.w|0} · лучшая серия: ${ss.best|0}</p>`;
 }
 function wdKey(k){
   if(!WD)return;
-  if(S.wd.day!==dayKey()){WD.cur="";wdLoad();return wdDraw()}// наступил новый день
-  const st=S.wd,ss=S.wdS;if(st.done)return;
+  if(!WD.x&&S.wd.day!==dayKey()){WD.cur="";wdLoad();return wdDraw()}// наступил новый день
+  const x=WD.x,st=x?S.wdx:S.wd,ss=S.wdS;if(st.done)return;
   if(k==="del"){WD.cur=WD.cur.slice(0,-1);return wdDraw()}
   if(k!=="ent"){if(WD.cur.length<5){WD.cur+=k;wdDraw()}return}
   if(WD.cur.length<5){$a("wdErr").textContent="Нужно 5 букв";return}
   const g=WD.cur;st.g.push(g);WD.cur="";
-  if(g===wdWord()){st.done=st.win=true;st.st=(st.st|0)+1;ss.w=(ss.w|0)+1;ss.p=(ss.p|0)+1;ss.best=Math.max(ss.best|0,st.st)}
-  else if(st.g.length>=6){st.done=true;st.st=0;ss.p=(ss.p|0)+1}
+  if(g===(x?st.w:wdWord())){st.done=st.win=true;ss.w=(ss.w|0)+1;ss.p=(ss.p|0)+1;if(!x){st.st=(st.st|0)+1;ss.best=Math.max(ss.best|0,st.st)}}
+  else if(st.g.length>=6){st.done=true;if(!x)st.st=0;ss.p=(ss.p|0)+1}
   save();homeSub();wdDraw();
   if(st.done)try{if(st.win){beep(1);confetti(70)}else buzz()}catch(e){}
 }
@@ -4706,7 +4715,7 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-arc]");if(!b)return;
   const k=b.dataset.arc;
-  if(k.startsWith("m:"))start(k.slice(2));else if(k.startsWith("o:"))answer(+k.slice(2));else if(k==="back")backPress();else if(k==="wd")wdOpen();else if(k==="mast")mastOpen();else if(k==="chal")chShare(b);else if(k.startsWith("k:"))wdKey(k.slice(2));else if(k.startsWith("fv:")){const on=favTog(k.slice(3));b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on)}
+  if(k.startsWith("m:"))start(k.slice(2));else if(k.startsWith("o:"))answer(+k.slice(2));else if(k==="back")backPress();else if(k==="wd")wdOpen();else if(k==="wdx")wdOpen(true);else if(k==="mast")mastOpen();else if(k==="chal")chShare(b);else if(k.startsWith("k:"))wdKey(k.slice(2));else if(k.startsWith("fv:")){const on=favTog(k.slice(3));b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on)}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)homeSub()});// новый день
 window.addEventListener("hashchange",chTake);
